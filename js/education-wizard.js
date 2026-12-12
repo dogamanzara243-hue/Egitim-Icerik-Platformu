@@ -5,6 +5,7 @@ function E(id){return document.getElementById(id)}
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function db(){return window.platformDB}
 function user(){return window.platformUser}
+function openPage(id){var b=document.querySelector('nav [data-page="'+id+'"]');if(b)b.click();else if(window.go)window.go(id)}
 function profile(){return window.platformProfile}
 function add(){
  var nav=document.querySelector('nav'),main=document.querySelector('main');
@@ -13,6 +14,7 @@ function add(){
  if(!b){b=document.createElement('button');b.dataset.page='educationWizard';b.innerHTML='✨ <span>Yeni Eğitim Oluştur</span>';b.onclick=function(){window.go('educationWizard',b);render()};nav.appendChild(b)}
  main.insertAdjacentHTML('beforeend','<section class="panel" id="educationWizard"><div id="wizardRoot"></div></section>');
  render();
+ var p=profile();if(p&&p.role!=='admin'){var actions=document.querySelectorAll('.dashboard-action');for(var i=1;i<actions.length;i++)actions[i].style.display='none'}
 }
 function render(){
  var root=E('wizardRoot');if(!root)return;
@@ -33,7 +35,7 @@ function bind(){
  if(step===2){E('wAddModule').onclick=addModule;E('wBack').onclick=function(){step=1;render()};E('wNext').onclick=function(){step=3;render()}}
  if(step===3){E('wBack').onclick=function(){step=2;render()};E('wNext').onclick=function(){step=4;render()};E('wOpenAI').onclick=openAI}
  if(step===4){E('wBack').onclick=function(){step=3;render()};E('wNext').onclick=function(){step=5;render()};E('wSubmitReview').onclick=submitReview}
- if(step===5){if(E('wReviewQueue'))E('wReviewQueue').onclick=function(){window.go('adminContentReview')};if(E('wImport'))E('wImport').onclick=function(){window.go('approvedImport')};if(E('wManage'))E('wManage').onclick=function(){window.go('courseManagement')};E('wHome').onclick=function(){window.go('home')}}
+ if(step===5){if(E('wReviewQueue'))E('wReviewQueue').onclick=function(){openPage('adminContentReview')};if(E('wImport'))E('wImport').onclick=function(){openPage('approvedImport')};if(E('wManage'))E('wManage').onclick=function(){openPage('courseManagement')};E('wHome').onclick=function(){openPage('home')}}
 }
 async function saveCourse(){
  var d=db(),u=user(),p=profile(),title=E('wTitle').value.trim();
