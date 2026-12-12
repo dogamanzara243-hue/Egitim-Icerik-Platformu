@@ -24,14 +24,14 @@ function add(){
  '<div class="grid"><div><label>Hedef kitle (isteğe bağlı)</label><input id="pwAudience" placeholder="Yapay zekâ analiz etsin"></div><div><label>Özel kapsam / süre / seviye notu</label><input id="pwNotes" placeholder="İsteğe bağlı"></div></div>'+
  '<button class="btn primary full" id="pwMakePrompt">Eğitim araştırma ve JSON promptunu oluştur</button><label>Yapay zekâya gönderilecek prompt</label><textarea id="pwPrompt" class="output" placeholder="Prompt burada oluşacak..." readonly></textarea><div class="rowbtn"><button class="btn soft" id="pwCopyPrompt">Promptu kopyala</button><button class="btn soft" id="pwDownloadPrompt">TXT indir</button></div><p class="hint" id="pwPromptStatus"></p></div>'+
  '<div class="card"><span class="tag">Adım 2 / 5</span><h2>Yapay zekânın verdiği JSON dosyasını yükle</h2><p class="hint">ChatGPT/Gemini yanıtını yalnızca geçerli .json dosyası olarak kaydet ve buraya yükle. Dosyanın içinde course ve modules alanları bulunmalı.</p><label>JSON dosyası</label><input id="pwJsonFile" type="file" accept=".json,application/json"><p id="pwFileName" class="hint">Henüz dosya seçilmedi.</p><div class="rowbtn"><button class="btn primary" id="pwCheckJson">JSON dosyasını kontrol et</button><button class="btn soft" id="pwResetJson">Temizle</button></div><div id="pwJsonPreview"></div><button class="btn primary full" id="pwSaveJson" disabled>Eğitimi, modülleri ve dersleri kaydet</button><p id="pwJsonStatus" class="hint" aria-live="polite"></p></div>'+
- '<div class="card"><span class="tag">Adım 3 / 5</span><h2>Modüller ve dersler</h2><p class="hint">JSON dosyası kaydedildikten sonra her modül ve ders burada ayrı ayrı listelenir. Bir modül seçerek NotebookLM kaynak dosyasını hazırlayabilirsin.</p><div id="pwModuleList" class="item">Önce JSON dosyasını kaydet.</div></div>'+
+ '<div class="card"><span class="tag">Adım 3 / 5</span><h2>Modüller ve dersler</h2><p class="hint">JSON dosyası kaydedildikten sonra her modül ve ders burada ayrı ayrı listelenir. Bir modül seçerek NotebookLM kaynak dosyasını hazırlayabilirsin.</p><label>Kayıtlı eğitimlerden devam et</label><div class="rowbtn"><select id="pwExistingCourse"><option value="">Eğitim seçin</option></select><button class="btn soft" id="pwLoadExisting">Eğitimi yükle</button></div><div id="pwExistingStatus" class="hint"></div><div id="pwModuleList" class="item">Önce JSON dosyasını kaydet veya kayıtlı bir eğitim seç.</div></div>'+
  '<div class="card"><span class="tag">Adım 4 / 5</span><h2>NotebookLM kaynak metni, PDF ve video</h2><p class="hint">Seçilen modülün ders metinleri ve kaynakları tek pakette birleştirilir. TXT indirilebilir; PDF tarayıcı yazdırma penceresinden kaydedilir. NotebookLM’de manuel kullanılır.</p><div id="pwModuleDetail"><p class="hint">Önce 3. adımda bir modül seç.</p></div></div>'+
  '<div class="card"><span class="tag">Adım 5 / 5</span><h2>MSB Akademi’ye manuel aktarım hazırlığı</h2><p class="hint">Bu bölüm eğitim ekle / ders ekle ekranlarına kopyalanacak alanları düzenler ve toplu aktarım kontrol listesi oluşturur. MSB Akademi’ye otomatik giriş veya otomatik yükleme yapmaz.</p><div id="pwPortalPanel"><p class="hint">Önce JSON dosyasını kaydet.</p></div></div>'+
  '<div class="notice">Güvenlik: Gizli, kişisel, sınıflandırılmış veya operasyonel hassas bilgileri harici yapay zekâ/NotebookLM hizmetlerine yükleme. Teknik ve uygulamalı eğitimler yetkili uzman tarafından doğrulanmalıdır.</div></section>';
  nav.querySelectorAll('[data-pw]').forEach(function(b){b.onclick=function(){showStep(b.dataset.pw,b)}});
  el('pwMakePrompt').onclick=makePrompt;el('pwCopyPrompt').onclick=function(){copy(el('pwPrompt').value,'pwPromptStatus')};el('pwDownloadPrompt').onclick=function(){if(el('pwPrompt').value)download(slug(el('pwTitle').value)+'-egitim-uretım-promptu.txt',el('pwPrompt').value)};
  el('pwJsonFile').onchange=function(){var f=this.files&&this.files[0];say('pwFileName',f?f.name+' · '+Math.ceil(f.size/1024)+' KB':'Henüz dosya seçilmedi.');parsed=null;el('pwSaveJson').disabled=true;el('pwJsonPreview').innerHTML=''};
- el('pwCheckJson').onclick=checkJson;el('pwResetJson').onclick=resetJson;el('pwSaveJson').onclick=saveJson;
+ el('pwCheckJson').onclick=checkJson;el('pwResetJson').onclick=resetJson;el('pwSaveJson').onclick=saveJson;el('pwLoadExisting').onclick=loadExistingCourses;
 }
 function showStep(n,b){document.querySelectorAll('[data-pw]').forEach(function(x){x.classList.toggle('active',x===b)});var target={1:'pwTitle',2:'pwJsonFile',3:'pwModuleList',4:'pwModuleDetail',5:'pwPortalPanel'}[n];if(target&&el(target))el(target).scrollIntoView({behavior:'smooth',block:'start'})}
 function makePrompt(){
@@ -78,13 +78,13 @@ function selectModule(i){
  el('pwPackagePdf').onclick=function(){printPdf(activeCourse.title+' - '+activeModule.title,el('pwPackage').value)};
  el('pwCopyVideoPrompt').onclick=function(){copy(el('pwVideoPrompt').value,'pwVideoStatus')};
  el('pwOpenNotebook').onclick=function(){window.open('https://notebooklm.google.com/','_blank','noopener')};
- el('pwVideoUrl').value=activeModule.lessons[0]&&activeModule.lessons[0].video_url||'';
+ el('pwVideoUrl').value=activeModule.lessons[0]&&activeModule.lessons[0].video_url||'';el('pwVideoLesson').onchange=function(){var l=activeModule.lessons[Number(this.value)];el('pwVideoUrl').value=l&&l.video_url||''};
  el('pwSaveVideo').onclick=saveVideo;
 }
 function printPdf(title,text){var w=window.open('','_blank');if(!w){alert('PDF oluşturmak için açılır pencereye izin ver.');return}var safeTitle=esc(title),safeText=esc(text);w.document.write('<!doctype html><html lang="tr"><meta charset="utf-8"><title>'+safeTitle+'</title><style>body{font:12pt/1.6 Arial;margin:22mm;color:#172536}h1{font-size:20pt}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:11pt/1.6 Arial}</style><h1>'+safeTitle+'</h1><pre>'+safeText+'</pre><script>window.onload=function(){window.print()}<\/script></html>');w.document.close()}
 async function saveVideo(){
  var d=db(),url=el('pwVideoUrl').value.trim();if(!d||!activeModule||!activeModule.lessons.length){say('pwVideoStatus','Modülde en az bir ders olmalı.');return}
- var first=activeModule.lessons[0],r=await d.from('lessons').update({video_url:url}).eq('id',first.id);if(r.error){say('pwVideoStatus','Video bağlantısı kaydedilemedi: '+r.error.message);return}first.video_url=url;say('pwVideoStatus','Video bağlantısı modülün ilk dersine kaydedildi.')}
+ var index=Number(el('pwVideoLesson').value||0),lesson=activeModule.lessons[index];if(!lesson){say('pwVideoStatus','Önce ders seç.');return}var r=await d.from('lessons').update({video_url:url}).eq('id',lesson.id);if(r.error){say('pwVideoStatus','Video bağlantısı kaydedilemedi: '+r.error.message);return}lesson.video_url=url;say('pwVideoStatus','Video bağlantısı '+lesson.title+' dersine kaydedildi.')}
 function renderPortal(){
  var box=el('pwPortalPanel');if(!box)return;if(!savedModules.length){box.innerHTML='<p class="hint">JSON kaydından sonra burada MSB Akademi alan eşleştirmesi oluşur.</p>';return}
  box.innerHTML='<div class="success">MSB Akademi’ye manuel aktarım için '+savedModules.length+' modül hazır.</div><label>Eğitim ekle · Eğitim başlığı</label><input id="pwPortalTitle" readonly value="'+esc(activeCourse.title)+'"><label>Eğitim açıklaması</label><textarea id="pwPortalDescription" readonly>'+esc(activeCourse.description||'')+'</textarea><label>Hedef kitle</label><input readonly value="'+esc(activeCourse.audience||'')+'"><label>Seviye / toplam süre</label><input readonly value="'+esc((activeCourse.level||'')+' / '+(activeCourse.total_duration||''))+'"><h3>Ders ekle alanları</h3><label>Modül seç</label><select id="pwPortalModule">'+savedModules.map(function(m,i){return '<option value="'+i+'">'+m.module_no+'. '+esc(m.title)+'</option>'}).join('')+'</select><div id="pwPortalLessonFields"></div><div class="rowbtn"><button class="btn soft" id="pwPortalExport">Eğitim aktarım JSON indir</button><button class="btn soft" id="pwPortalChecklist">Aktarım kontrol listesi TXT indir</button></div><p class="notice">MSB Akademi ekranının gerçek alan adları/sırası kuruma göre değişebilir. Bu ekran kopyalama ve hazırlık sağlar; otomatik oturum açmaz veya kayıt yapmaz.</p>';
@@ -102,6 +102,35 @@ function renderPortalLessonDetail(){
  box.innerHTML='<label>Ders başlığı</label><input id="pwFieldLessonTitle" readonly value="'+esc(l.title)+'"><label>Ders açıklama / metin alanı</label><textarea id="pwFieldLessonText" class="output" readonly>'+esc(l.content||'')+'</textarea><label>Video bağlantısı</label><input id="pwFieldLessonVideo" readonly value="'+esc(l.video_url||'')+'"><div class="rowbtn"><button class="btn soft" id="pwCopyLessonTitle">Başlığı kopyala</button><button class="btn soft" id="pwCopyLessonText">Ders metnini kopyala</button><button class="btn soft" id="pwCopyLessonVideo">Video bağlantısını kopyala</button></div>';
  el('pwCopyLessonTitle').onclick=function(){copy(l.title,'pwPortalPanel')};el('pwCopyLessonText').onclick=function(){copy(l.content,'pwPortalPanel')};el('pwCopyLessonVideo').onclick=function(){copy(l.video_url,'pwPortalPanel')};
 }
+
+
+async function loadExistingCourses(){
+ var d=db(),u=user();if(!d||!u){say('pwExistingStatus','Önce onaylı hesabınla giriş yap.');return}
+ say('pwExistingStatus','Eğitimler yükleniyor...');
+ var r=await d.from('courses').select('*').order('created_at',{ascending:false});
+ if(r.error){say('pwExistingStatus','Eğitimler alınamadı: '+r.error.message);return}
+ el('pwExistingCourse').innerHTML='<option value="">Eğitim seçin</option>'+(r.data||[]).map(function(c){return '<option value="'+esc(c.id)+'">'+esc(c.title)+'</option>'}).join('');
+ say('pwExistingStatus',(r.data||[]).length+' eğitim bulundu. Devam edeceğin eğitimi seç.');
+ el('pwLoadExisting').onclick=async function(){await loadExistingCourse(el('pwExistingCourse').value)};
+}
+async function loadExistingCourse(id){
+ if(!id){say('pwExistingStatus','Bir eğitim seç.');return}
+ var d=db();say('pwExistingStatus','Eğitim ve modüller yükleniyor...');
+ var cr=await d.from('courses').select('*').eq('id',id).single();if(cr.error){say('pwExistingStatus','Eğitim alınamadı: '+cr.error.message);return}
+ var mr=await d.from('modules').select('*').eq('course_id',id).order('module_no');if(mr.error){say('pwExistingStatus','Modüller alınamadı: '+mr.error.message);return}
+ activeCourse=cr.data;savedModules=[];
+ for(var i=0;i<(mr.data||[]).length;i++){
+  var m=mr.data[i];var results=await Promise.all([
+   d.from('lessons').select('*').eq('module_id',m.id).order('lesson_no'),
+   d.from('resources').select('*').eq('module_id',m.id).order('created_at'),
+   d.from('questions').select('*').eq('module_id',m.id).order('created_at')
+  ]);
+  for(var j=0;j<results.length;j++){if(results[j].error){say('pwExistingStatus','Modül alt içerikleri alınamadı: '+results[j].error.message);return}}
+  m.lessons=results[0].data||[];m.resources=results[1].data||[];m.questions=results[2].data||[];savedModules.push(m);
+ }
+ renderModules();renderPortal();say('pwExistingStatus','Eğitim yüklendi. '+savedModules.length+' modül hazır.');
+}
+
 function init(){add()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
