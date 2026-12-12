@@ -226,9 +226,7 @@ alter table public.questions
   add column if not exists source_item_key text;
 
 create unique index if not exists resources_batch_item_unique
-  on public.resources(source_batch_id, source_item_key)
-  where source_batch_id is not null and source_item_key is not null;
+  on public.resources(source_batch_id, source_item_key);
 
 create unique index if not exists questions_batch_item_unique
-  on public.questions(source_batch_id, source_item_key)
-  where source_batch_id is not null and source_item_key is not null;
+  on public.questions(source_batch_id, source_item_key);
