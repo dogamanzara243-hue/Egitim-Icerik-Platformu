@@ -17,14 +17,16 @@ function addUI(){
  '<label>Ek talimat (isteğe bağlı)</label><textarea id="aiExtra" placeholder="Örn. Resmî kaynakları önceliklendir; her ders için 45 dakika ayır."></textarea>'+
  '<button class="btn primary full" id="aiBuildPrompt">Tek parça eğitim promptunu oluştur</button><label>Hazır prompt</label><textarea id="aiPrompt" class="output" readonly placeholder="Prompt burada oluşturulacak..."></textarea>'+
  '<div class="rowbtn"><button class="btn primary" id="aiCopyPrompt">Promptu kopyala</button><button class="btn soft" id="aiDownloadPrompt">TXT indir</button></div><p class="notice">Güvenlik: Gizli, kişisel veya kurumsal hassas bilgileri harici yapay zekâ sistemlerine göndermeyin. Teknik ve askerî/arama-kurtarma içerikleri yetkili uzman tarafından doğrulanmadan kullanılmamalıdır.</p></div>'+
- '<div class="card"><h2>2 · Tek JSON cevabını yapıştır</h2><p class="hint">Yapay zekânın ürettiği tek ve tam JSON cevabını buraya yapıştırın. Kod bloğu biçiminde gelirse sistem ayıklamayı dener.</p>'+
- '<label>Tam eğitim JSON çıktısı</label><textarea id="aiJsonInput" class="output" style="min-height:320px" placeholder="{ ... }"></textarea>'+
- '<div class="rowbtn"><button class="btn primary" id="aiValidate">Cevabı analiz et ve önizle</button><button class="btn soft" id="aiExample">Örnek JSON yükle</button></div><div id="aiValidation" aria-live="polite"></div></div>'+
+ '<div class="card"><h2>2 · JSON dosyasını yükle</h2><p class="hint">ChatGPT veya Gemini’den aldığın eğitim sonucunu .json dosyası olarak seç. Uzun metni buraya yapıştırmana gerek yok.</p>'+
+ '<label>Hazırlanan eğitim dosyası (.json)</label><input id="aiJsonFile" type="file" accept=".json,application/json" style="display:block;width:100%;margin:10px 0">'+
+ '<p id="aiFileName" class="hint">Henüz dosya seçilmedi.</p><div class="rowbtn"><button class="btn primary" id="aiValidate">Dosyayı kontrol et ve önizle</button><button class="btn soft" id="aiClearFile">Dosyayı temizle</button></div><div id="aiValidation" aria-live="polite"></div></div>'+
  '<div class="card" id="aiPreviewCard" style="display:none"><h2>3 · Otomatik alan eşleştirme önizlemesi</h2><div id="aiPreview"></div><div class="rowbtn"><button class="btn primary" id="aiSaveDraft">Bütün eğitimi taslak olarak kaydet</button><button class="btn soft" id="aiReset">Temizle</button></div><p class="hint">Kayıt önce ham JSON olarak saklanır. Yönetici onayından sonra eğitim, modül, ders, kaynak ve sorular ilgili tablolara aktarılır. Kendiliğinden yayın yapılmaz.</p><p id="aiSaveStatus" class="hint"></p></div>'+
  '</section>');
  el('aiBuildPrompt').onclick=buildPrompt;el('aiCopyPrompt').onclick=function(){copy('aiPrompt')};el('aiDownloadPrompt').onclick=downloadPrompt;
- el('aiValidate').onclick=validateInput;el('aiExample').onclick=example;el('aiSaveDraft').onclick=saveDraft;
- el('aiReset').onclick=function(){activeBatch=null;validation=null;el('aiJsonInput').value='';el('aiPreviewCard').style.display='none';el('aiValidation').textContent='';el('aiSaveStatus').textContent=''};
+ el('aiValidate').onclick=validateInput;el('aiSaveDraft').onclick=saveDraft;
+ el('aiJsonFile').onchange=readJsonFile;
+ el('aiClearFile').onclick=function(){el('aiJsonFile').value='';window.aiJsonFileText='';el('aiFileName').textContent='Henüz dosya seçilmedi.';activeBatch=null;validation=null;el('aiPreviewCard').style.display='none';el('aiValidation').textContent='';el('aiSaveStatus').textContent=''};
+ el('aiReset').onclick=function(){activeBatch=null;validation=null;window.aiJsonFileText='';el('aiJsonFile').value='';el('aiFileName').textContent='Henüz dosya seçilmedi.';el('aiPreviewCard').style.display='none';el('aiValidation').textContent='';el('aiSaveStatus').textContent=''};
 }
 function buildPrompt(){
  var s=(typeof state!=='undefined'&&state.setup)||{};
@@ -38,7 +40,7 @@ function buildPrompt(){
 }
 function copy(id){var t=el(id).value;if(!t)return;if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){alert('Kopyalandı.')}).catch(function(){el(id).select();document.execCommand('copy')});else{el(id).select();document.execCommand('copy')}}
 function downloadPrompt(){var t=el('aiPrompt').value;if(!t)return alert('Önce prompt oluşturun.');var a=document.createElement('a'),u=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'}));a.href=u;a.download='tam-egitim-json-promptu.txt';a.click();URL.revokeObjectURL(u)}
-function example(){var x={schema_version:1,course:{title:'Örnek Eğitim',description:'Eğitimin kısa tanımı',audience:'Yetişkin öğrenenler',level:'Temel',purpose:'Bilgi ve beceri kazandırma',total_duration:'4 saat',scope_notes:'Örnek kapsam'},modules:[{module_no:1,title:'Giriş',duration:'4 saat',learning_goals:['Temel kavramları açıklar'],lessons:[{lesson_no:1,title:'Temel kavramlar',duration:'45 dakika',content:'Örnek ders metni.',video_url:''}],resources:[{title:'Örnek kaynak',publisher:'Örnek kurum',published_on:'',resource_type:'official',url:'https://example.org',verification_status:'unverified',notes:'Gerçek kaynakla değiştirilmeli'}],questions:[{question_text:'Örnek soru?',options:[{key:'A',text:'Birinci'},{key:'B',text:'İkinci'},{key:'C',text:'Üçüncü'},{key:'D',text:'Dördüncü'}],correct_answer:'A',explanation:'Örnek açıklama',difficulty:'easy'}]}]};el('aiJsonInput').value=JSON.stringify(x,null,2)}
+function readJsonFile(){var file=el('aiJsonFile').files&&el('aiJsonFile').files[0];window.aiJsonFileText='';activeBatch=null;validation=null;el('aiPreviewCard').style.display='none';el('aiValidation').textContent='';if(!file){el('aiFileName').textContent='Henüz dosya seçilmedi.';return}if(!/\.json$/i.test(file.name)&&file.type!=='application/json'){el('aiFileName').textContent='Hata: Lütfen .json uzantılı dosya seç.';return}el('aiFileName').textContent='Okunuyor: '+file.name;var reader=new FileReader();reader.onload=function(){window.aiJsonFileText=String(reader.result||'').replace(/^\uFEFF/,'');el('aiFileName').textContent='Seçilen dosya: '+file.name+' ('+Math.round(file.size/1024)+' KB)'};reader.onerror=function(){window.aiJsonFileText='';el('aiFileName').textContent='Dosya okunamadı. Başka bir JSON dosyası dene.'};reader.readAsText(file,'UTF-8')}
 function validateData(d){
  var errors=[],warnings=[];
  if(!d||typeof d!=='object'||Array.isArray(d))return {errors:['En üst seviye JSON nesnesi olmalı.'],warnings:[]};
@@ -81,7 +83,7 @@ function validateData(d){
 function parseOutput(raw){var text=String(raw||'').trim(),fence=String.fromCharCode(96,96,96);if(text.indexOf(fence)===0){text=text.slice(fence.length).replace(/^json\s*/i,'');var end=text.lastIndexOf(fence);if(end>=0)text=text.slice(0,end)}return JSON.parse(text.trim())}
 function validateInput(){
  activeBatch=null;validation=null;el('aiSaveStatus').textContent='';
- var d;try{d=parseOutput(el('aiJsonInput').value)}catch(e){el('aiPreviewCard').style.display='none';el('aiValidation').innerHTML='<div class="notice">JSON okunamadı: '+safe(e.message)+'</div>';return}
+ var d;try{if(!window.aiJsonFileText)throw new Error('Önce bir .json dosyası seç.');d=parseOutput(window.aiJsonFileText)}catch(e){el('aiPreviewCard').style.display='none';el('aiValidation').innerHTML='<div class="notice">Dosya okunamadı: '+safe(e.message)+'</div>';return}
  validation=validateData(d);activeBatch=d;
  var html=validation.errors.length?'<div class="notice"><b>Kontrol başarısız ('+validation.errors.length+')</b><ul>'+validation.errors.map(function(x){return '<li>'+safe(x)+'</li>'}).join('')+'</ul></div>':'<div class="success"><b>Yapısal kontrol başarılı.</b> İçerik hâlâ uzman incelemesi gerektirir.</div>';
  if(validation.warnings.length)html+='<div class="notice"><b>Uyarılar</b><ul>'+validation.warnings.map(function(x){return '<li>'+safe(x)+'</li>'}).join('')+'</ul></div>';
