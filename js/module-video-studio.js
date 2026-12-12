@@ -88,7 +88,7 @@ async function buildModuleMaterial(m,c){
 }
 async function buildCourseMaterial(){
  var c=courses.find(function(x){return x.id===selectedCourse});if(!c)throw new Error('Önce eğitim seçin.');
- var all=['EĞİTİM DOSYASI',c.title,'HEDEF KİTLE: '+(c.audience||'Belirtilmedi'),'SEVİYE: '+(c.level||'Belirtilmedi'),'TOPLAM SÜRE: '+(c.duration||'Belirtilmedi'),'AMAÇ: '+(c.purpose||'Belirtilmedi'),'AÇIKLAMA: '+(c.description||''),''];
+ var all=['EĞİTİM DOSYASI',c.title,'HEDEF KİTLE: '+(c.audience||'Belirtilmedi'),'SEVİYE: '+(c.level||'Belirtilmedi'),'TOPLAM SÜRE: '+(c.total_duration||'Belirtilmedi'),'AMAÇ: '+(c.purpose||'Belirtilmedi'),'AÇIKLAMA: '+(c.description||''),''];
  for(var i=0;i<modules.length;i++){var item=await buildModuleMaterial(modules[i],c);all.push('\n\n'+ '='.repeat(65)+'\n',item.text)}
  return {title:c.title,text:all.join('\n')};
 }
