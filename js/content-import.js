@@ -75,7 +75,7 @@ async function run(batch){
    }
    for(var ri=0;ri<(m.resources||[]).length;ri++){
     var r=m.resources[ri]||{},resourceKey='m'+no+'-r'+(ri+1);
-    var rr=await db.from('resources').upsert({course_id:courseId,module_id:moduleId,title:String(r.title||'Başlıksız kaynak'),publisher:String(r.publisher||''),resource_type:String(r.resource_type||'other'),url:String(r.url||''),verification_status:String(r.verification_status||'unverified'),notes:String(r.notes||''),created_by:user.id,source_batch_id:batch.id,source_item_key:resourceKey},{onConflict:'source_batch_id,source_item_key'});
+    var rr=await db.from('resources').upsert({course_id:courseId,module_id:moduleId,title:String(r.title||'Başlıksız kaynak'),publisher:String(r.publisher||''),published_on:/^\d{4}-\d{2}-\d{2}$/.test(String(r.published_on||''))?String(r.published_on):null,resource_type:String(r.resource_type||'other'),url:String(r.url||''),verification_status:String(r.verification_status||'unverified'),notes:String(r.notes||''),created_by:user.id,source_batch_id:batch.id,source_item_key:resourceKey},{onConflict:'source_batch_id,source_item_key'});
     if(rr.error)fail('Modül '+no+', kaynak '+(ri+1)+' kaydedilemedi: '+rr.error.message);
     totals.resources++;
    }
