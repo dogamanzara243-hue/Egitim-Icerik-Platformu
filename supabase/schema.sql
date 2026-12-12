@@ -209,3 +209,24 @@ grant execute on function public.can_manage_module(uuid) to authenticated;
 -- İlk yönetici hesabıyla kaydolduktan sonra profiles tablosundaki UUID'yi alın.
 -- Aşağıdaki sorguyu SQL Editor'da kendi UUID'nizle çalıştırın:
 -- update public.profiles set role='admin', status='approved', approved_at=now() where id='AUTH-USER-UUID';
+
+
+-- Onaylanan içeriklerin idempotent aktarımı için ek şema
+alter table public.content_batches
+  add column if not exists imported_at timestamptz,
+  add column if not exists imported_course_id uuid references public.courses(id),
+  add column if not exists import_report jsonb not null default '{}'::jsonb;
+
+alter table public.resources
+  add column if not exists source_batch_id uuid references public.content_batches(id) on delete set null,
+  add column if not exists source_item_key text;
+
+alter table public.questions
+  add column if not exists source_batch_id uuid references public.content_batches(id) on delete set null,
+  add column if not exists source_item_key text;
+
+create unique index if not exists resources_batch_item_unique
+  on public.resources(source_batch_id, source_item_key);
+
+create unique index if not exists questions_batch_item_unique
+  on public.questions(source_batch_id, source_item_key);
