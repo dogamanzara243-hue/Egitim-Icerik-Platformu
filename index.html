@@ -88,6 +88,12 @@ body.sidebar-collapsed .sidebar-top button:after{content:'›';font-size:20px}
  header{padding-top:14px}
 }
 
+/* Simplified dashboard and guided education flow */
+.dashboard-hero{background:linear-gradient(135deg,#fff,#eef6fb)}.dashboard-hero p{color:var(--muted)}
+.dashboard-actions{margin:12px 0}.dashboard-action{border:1px solid var(--line);background:#fff;border-radius:12px;padding:15px;text-align:left;cursor:pointer;color:var(--ink);min-height:82px}.dashboard-action b,.dashboard-action span{display:block}.dashboard-action span{font-size:12px;color:var(--muted);margin-top:5px}
+.wizard-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:14px 0}.wizard-step{border:1px solid var(--line);border-radius:9px;padding:9px 5px;text-align:center;background:#f7f9fb;color:var(--muted);font-size:11px}.wizard-step strong{display:block;font-size:14px}.wizard-step.current{background:#e7f1f8;border-color:#8bb8d5;color:#124d79;font-weight:750}.wizard-step.done{background:#eaf6ef;border-color:#b7dec5;color:#165e38}
+.wizard-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}.wizard-card h2{margin-bottom:6px}.wizard-nav{display:flex;gap:8px;justify-content:space-between;margin-top:14px}.wizard-nav .btn{flex:1}.wizard-module{border:1px solid var(--line);border-radius:10px;padding:12px;margin:9px 0}.wizard-module .muted{display:block}
+@media(max-width:600px){.wizard-steps{gap:3px}.wizard-step{font-size:9px;padding:7px 2px}.wizard-step strong{font-size:12px}.dashboard-actions{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -98,7 +104,8 @@ body.sidebar-collapsed .sidebar-top button:after{content:'›';font-size:20px}
 </header>
 <div class="layout">
 <nav aria-label="Ana menü">
- <button class="active" data-page="home" onclick="go('home',this)">🏠 <span>Genel Bakış</span></button>
+ <button class="active" data-page="home" onclick="go('home',this)">🏠 <span>Ana Ekran</span></button>
+ <button data-page="educationWizard" onclick="go('educationWizard',this)">✨ <span>Yeni Eğitim Oluştur</span></button>
  <button data-page="setup" onclick="go('setup',this)">🗂️ <span>Eğitim Bilgileri</span></button>
  <button data-page="master" onclick="go('master',this)">✍️ <span>Tam Eğitim Promptu</span></button>
  <button data-page="modules" onclick="go('modules',this)">📚 <span>Modüller</span></button>
@@ -110,23 +117,30 @@ body.sidebar-collapsed .sidebar-top button:after{content:'›';font-size:20px}
 </nav>
 <main>
 <section class="panel active" id="home">
- <div class="card"><span class="tag">Birleşik platform · Sürüm 7.1</span><h2 style="margin-top:10px">Eğitim üretim çalışma alanı</h2>
- <p>Bir eğitim tanımla, modüllerini oluştur ve her modülün bütün üretim adımlarını aynı yerden yönet.</p>
- <div class="grid">
-  <div class="stat"><strong id="statCourse">—</strong><span class="muted">Aktif eğitim</span></div>
+ <div class="card dashboard-hero">
+  <span class="tag">Eğitim Yönetim Merkezi</span>
+  <h2 style="margin-top:10px">Eğitimini kolayca oluştur ve yönet</h2>
+  <p>Beş adımda eğitimini hazırla, incelemeye gönder ve yayıma hazır hâle getir.</p>
+  <button class="btn primary full" onclick="go('educationWizard')">＋ Yeni eğitim oluştur</button>
+ </div>
+ <div class="grid dashboard-stats">
+  <div class="stat"><strong id="statCourse">—</strong><span class="muted">Son çalıştığın eğitim</span></div>
   <div class="stat"><strong id="statModules">0</strong><span class="muted">Kayıtlı modül</span></div>
  </div>
- <div class="rowbtn"><button class="btn primary" onclick="go('setup')">Eğitim bilgilerini gir</button><button class="btn soft" onclick="go('modules')">Modül oluştur</button></div>
+ <div class="grid dashboard-actions">
+  <button class="dashboard-action" onclick="go('educationWizard')"><b>＋ Yeni eğitim</b><span>Adım adım eğitim hazırla</span></button>
+  <button class="dashboard-action" onclick="go('courseManagement')"><b>🎓 Eğitimlerim</b><span>Kursları ve dersleri yönet</span></button>
+  <button class="dashboard-action" onclick="go('adminContentReview')"><b>✓ Onay işlemleri</b><span>Yönetici inceleme kuyruğu</span></button>
+  <button class="dashboard-action" onclick="go('approvedImport')"><b>↗ Yayına hazırlık</b><span>Onaylı içeriği kursa aktar</span></button>
  </div>
- <div class="card"><h2>Çalışma sırası</h2>
-  <div class="item"><b>1. Eğitim bilgileri:</b> Kurs adı, hedef kitle, seviye ve kapsamı tanımla.</div>
-  <div class="item"><b>2. Modüller:</b> Modül başlığı ve öğrenme kazanımlarını kaydet.</div>
-  <div class="item"><b>3. Kaynak kontrolü:</b> Güncel araştırma ve kaynak doğrulama talimatı üret.</div>
-  <div class="item"><b>4. Belge:</b> Hazır ders metnini Word uyumlu belgeye aktar veya PDF yazdır.</div>
-  <div class="item"><b>5. Video:</b> NotebookLM için sahne, anlatım ve infografik paketi hazırla.</div>
-  <div class="item"><b>6. Portal:</b> Kurs/ders/sınav içeriklerini JSON veya CSV olarak dışa aktar.</div>
+ <div class="card"><h2>Nasıl çalışır?</h2>
+  <div class="item"><b>1. Bilgileri gir:</b> Eğitim adı, hedef kitle ve süre.</div>
+  <div class="item"><b>2. Modülleri ekle:</b> Ders planını oluştur.</div>
+  <div class="item"><b>3. İçerik hazırla:</b> ChatGPT/Gemini ile içerik üret ve sisteme aktar.</div>
+  <div class="item"><b>4. İncelemeye gönder:</b> Yönetici içeriği kontrol eder.</div>
+  <div class="item"><b>5. Yayımla:</b> Onaylanan eğitim kursa aktarılır ve yayımlanır.</div>
  </div>
- <div class="notice"><b>Şeffaflık:</b> Bu GitHub Pages uygulaması tarayıcıda çalışan bir içerik çalışma alanıdır. Kendi başına web araştırması veya yapay zekâ üretimi yapmaz; araştırma/üretim talimatlarını ChatGPT'ye gönderirsin. Gerçek kullanıcı verisi ve sertifika yönetimi için güvenli sunucu/veritabanı entegrasyonu ayrıca gerekir.</div>
+ <p class="hint">Yapay zekâ içeriği otomatik üretmez; platform güvenli biçimde üretim talimatı hazırlar. İçerikler insan kontrolünden geçmeden yayımlanmaz.</p>
 </section>
 
 
@@ -218,6 +232,11 @@ const KEY='egitim_platform_v7';
 let state=load();
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||{setup:{},modules:[],checks:[]}}catch(e){return {setup:{},modules:[],checks:[]}}}
 function persist(){localStorage.setItem(KEY,JSON.stringify(state));refresh()}
+window.updateEducationWizardContext=function(course,modules){
+ state.setup={course:course.title,audience:course.audience||'',level:course.level||'',purpose:course.purpose||'',totalDuration:course.total_duration||'',scope:course.scope_notes||''};
+ state.modules=(modules||[]).map(function(m){return {id:m.id,no:m.module_no||m.no,title:m.title,duration:m.duration||'',goals:m.learning_goals||m.goals||''}});
+ persist();
+};
 function val(id){return (document.getElementById(id)?.value||'').trim()}
 function setval(id,x){let e=document.getElementById(id);if(e&&x!==undefined)e.value=x}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -397,4 +416,5 @@ init();
 <script src="js/content-import.js"></script>
 <script src="js/course-management.js"></script>
 <script src="js/sidebar-menu.js"></script>
+<script src="js/education-wizard.js"></script>
 </body></html>

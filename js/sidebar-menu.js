@@ -1,13 +1,13 @@
 (function(){
 'use strict';
 var groups=[
- {title:'Eğitim Tasarımı',pages:['setup','master','modules']},
- {title:'İçerik Üretimi',pages:['research','documents','video','aiWorkflow']},
- {title:'Portal Yönetimi',pages:['courseManagement','lessons','resources','questions','announcements','portal']},
- {title:'Onay ve Aktarım',pages:['adminContentReview','approvedImport']},
+ {title:'Eğitim Oluşturma',pages:['educationWizard','setup','modules','aiWorkflow']},
+ {title:'İçerik Araçları',pages:['master','research','documents','video','portal']},
+ {title:'Eğitim Yönetimi',pages:['courseManagement','lessons','resources','questions','announcements']},
+ {title:'Onay ve Yayın',pages:['adminContentReview','approvedImport']},
  {title:'Arşiv',pages:['archive']}
 ];
-var labels={home:'Genel Bakış',setup:'Eğitim Bilgileri',master:'Tam Eğitim Promptu',modules:'Modüller',research:'Kaynak Kontrolü',documents:'Word / PDF',video:'Video / NotebookLM',aiWorkflow:'Yapay Zekâ İçerik Aktarımı',courseManagement:'Kurs Yönetimi',lessons:'Dersler',resources:'Kaynaklar',questions:'Sınav Soruları',announcements:'Duyurular',portal:'Portal Aktarımı',adminContentReview:'Yönetici İncelemesi',approvedImport:'Onaylı İçerik Aktarımı',archive:'İçerik Arşivi'};
+var labels={home:'Ana Ekran',educationWizard:'Yeni Eğitim Oluştur',setup:'Eğitim Bilgileri',master:'Tam Eğitim Promptu',modules:'Modüller',research:'Kaynak Kontrolü',documents:'Word / PDF',video:'Video / NotebookLM',aiWorkflow:'Yapay Zekâ İçerik Aktarımı',courseManagement:'Kurs Yönetimi',lessons:'Dersler',resources:'Kaynaklar',questions:'Sınav Soruları',announcements:'Duyurular',portal:'Portal Aktarımı',adminContentReview:'Yönetici İncelemesi',approvedImport:'Onaylı İçerik Aktarımı',archive:'İçerik Arşivi'};
 function setup(){
  var nav=document.querySelector('nav'),header=document.querySelector('header');
  if(!nav||nav.dataset.grouped==='true')return;
