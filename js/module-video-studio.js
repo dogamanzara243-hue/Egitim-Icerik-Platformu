@@ -40,7 +40,7 @@ function loadCourses(){
  if(!p||!window.platformUser){E('mvModuleList').innerHTML='<p class="notice">Önce onaylı hesabınızla giriş yapın.</p>';return}
  if(!d){E('mvModuleList').textContent='Supabase bağlantısı bulunamadı.';return}
  E('mvModuleList').textContent='Eğitimler yükleniyor...';
- d.from('courses').select('id,title,status,audience,level,duration,description,purpose').order('created_at',{ascending:false}).then(function(r){
+ d.from('courses').select('id,title,status,audience,level,total_duration,description,purpose').order('created_at',{ascending:false}).then(function(r){
   if(r.error){E('mvModuleList').textContent='Eğitimler alınamadı: '+r.error.message;return}
   courses=r.data||[];E('mvCourse').innerHTML='<option value="">Eğitim seçin</option>'+courses.map(function(c){return '<option value="'+esc(c.id)+'">'+esc(c.title)+'</option>'}).join('');
   if(selectedCourse&&courses.some(function(c){return c.id===selectedCourse})){E('mvCourse').value=selectedCourse;loadModules()}
@@ -79,7 +79,7 @@ async function buildModuleMaterial(m,c){
  var rr=await d.from('resources').select('title,publisher,published_on,url,resource_type,verification_status,notes').eq('module_id',m.id).order('created_at');
  if(rr.error)throw new Error('Kaynaklar alınamadı: '+rr.error.message);
  var lessons=lr.data||[],resources=rr.data||[];
- var parts=['EĞİTİM: '+c.title,'HEDEF KİTLE: '+(c.audience||'Belirtilmedi'),'SEVİYE: '+(c.level||'Belirtilmedi'),'TOPLAM SÜRE: '+(c.duration||'Belirtilmedi'),'MODÜL: '+m.module_no+'. '+m.title,'MODÜL SÜRESİ: '+(m.duration||'Belirtilmedi'),'ÖĞRENME KAZANIMLARI: '+(m.learning_goals||'Belirtilmedi'),'','DERS İÇERİKLERİ'];
+ var parts=['EĞİTİM: '+c.title,'HEDEF KİTLE: '+(c.audience||'Belirtilmedi'),'SEVİYE: '+(c.level||'Belirtilmedi'),'TOPLAM SÜRE: '+(c.total_duration||'Belirtilmedi'),'MODÜL: '+m.module_no+'. '+m.title,'MODÜL SÜRESİ: '+(m.duration||'Belirtilmedi'),'ÖĞRENME KAZANIMLARI: '+(m.learning_goals||'Belirtilmedi'),'','DERS İÇERİKLERİ'];
  lessons.forEach(function(l){parts.push('\n## Ders '+l.lesson_no+': '+l.title+' ('+(l.duration||'süre belirtilmedi')+')','\n'+(l.content||'Bu ders için metin girilmemiş.'))});
  parts.push('\nKAYNAKLAR');
  resources.forEach(function(x,i){parts.push((i+1)+'. '+x.title+' | '+(x.publisher||'Yayıncı belirtilmemiş')+' | '+(x.published_on||'Tarih belirtilmemiş')+' | '+(x.verification_status||'Doğrulama durumu belirtilmemiş')+'\nURL: '+(x.url||'Yok')+'\nNot: '+(x.notes||''))});
