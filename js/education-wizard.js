@@ -14,9 +14,26 @@ function add(){
  if(!b){b=document.createElement('button');b.dataset.page='educationWizard';b.innerHTML='✨ <span>Yeni Eğitim Oluştur</span>';b.onclick=function(){window.go('educationWizard',b);render()};nav.appendChild(b)}
  main.insertAdjacentHTML('beforeend','<section class="panel" id="educationWizard"><div id="wizardRoot"></div></section>');
  render();
- var p=profile();if(p&&p.role!=='admin'){var actions=document.querySelectorAll('.dashboard-action');for(var i=1;i<actions.length;i++)actions[i].style.display='none'}
+ window.refreshEducationWizardRole=applyDashboardRole;applyDashboardRole();loadMyCourses();
 }
-function render(){
+function applyDashboardRole(){var p=profile(),actions=document.querySelectorAll('.dashboard-action');for(var i=1;i<actions.length;i++)actions[i].style.display=(!p||p.role!=='admin')?'none':''}
+function loadMyCourses(){
+ var d=db(),u=user(),root=E('wizardRoot');if(!d||!u||!root)return;
+ d.from('courses').select('id,title,status,created_at').eq('created_by',u.id).order('created_at',{ascending:false}).limit(10).then(function(r){
+  if(r.error||!r.data||!r.data.length)return;
+  var html='<div class="wizard-card"><h2>Devam eden eğitimlerim</h2><p class="hint">Kaydettiğin taslaklardan birine devam edebilirsin.</p>'+r.data.map(function(c){return '<div class="wizard-module"><b>'+esc(c.title)+'</b><span class="muted">Durum: '+esc(c.status==='draft'?'Taslak':c.status==='review'?'İncelemede':c.status==='approved'?'Onaylandı':c.status==='published'?'Yayımlandı':c.status)+'</span><button class="btn soft full" data-resume-course="'+esc(c.id)+'">Devam et</button></div>'}).join('')+'</div>';
+  root.insertAdjacentHTML('afterbegin',html);
+  root.querySelectorAll('[data-resume-course]').forEach(function(b){b.onclick=function(){resumeCourse(b.dataset.resumeCourse)}});
+ });
+}
+async function resumeCourse(id){
+ var d=db(),u=user();if(!d||!u)return;
+ var cr=await d.from('courses').select('*').eq('id',id).eq('created_by',u.id).single();if(cr.error){alert('Eğitim alınamadı: '+cr.error.message);return}
+ var mr=await d.from('modules').select('*').eq('course_id',id).order('module_no');if(mr.error){alert('Modüller alınamadı: '+mr.error.message);return}
+ course=cr.data;modules=mr.data||[];window.setActivePlatformCourse(course.id);window.updateEducationWizardContext(course,modules);
+ var batch=await d.from('content_batches').select('id,status').eq('course_id',id).eq('created_by',u.id).order('created_at',{ascending:false}).limit(1);
+ step=batch.data&&batch.data.length?(batch.data[0].status==='draft'?4:5):(modules.length?3:2);render();
+}
  var root=E('wizardRoot');if(!root)return;
  var names=['Bilgiler','Modüller','İçerik','İnceleme','Yayın'];
  root.innerHTML='<div class="wizard-card"><span class="tag">5 adımlı eğitim sihirbazı</span><h2 style="margin-top:9px">Yeni eğitim oluştur</h2><p class="hint">Her adımı tamamladığında sonraki adıma geç. Çalışman taslak olarak saklanır.</p><div class="wizard-steps">'+names.map(function(n,i){var no=i+1;return '<div class="wizard-step '+(no===step?'current':no<step?'done':'')+'"><strong>'+(no<step?'✓':no)+'</strong>'+n+'</div>'}).join('')+'</div></div>'+stepContent();
