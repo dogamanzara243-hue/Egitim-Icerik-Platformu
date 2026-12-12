@@ -191,8 +191,13 @@ drop policy if exists announcements_admin on public.announcements;
 create policy announcements_select on public.announcements for select to authenticated using (public.is_approved_member() and (status='published' or public.is_admin()));
 create policy announcements_admin on public.announcements for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
+alter table public.content_batches add column if not exists review_notes text not null default '';
+alter table public.content_batches add column if not exists reviewed_by uuid references public.profiles(id);
+alter table public.content_batches add column if not exists reviewed_at timestamptz;
 drop policy if exists content_batches_access on public.content_batches;
-create policy content_batches_access on public.content_batches for all to authenticated using (public.is_approved_member() and (public.is_admin() or created_by=auth.uid())) with check (public.is_approved_member() and created_by=auth.uid());
+create policy content_batches_access on public.content_batches for all to authenticated
+using (public.is_approved_member() and (public.is_admin() or created_by=auth.uid()))
+with check (public.is_approved_member() and (public.is_admin() or created_by=auth.uid()));
 
 grant usage on schema public to authenticated;
 grant select, insert, update, delete on public.profiles, public.courses, public.modules, public.lessons, public.resources, public.questions, public.announcements, public.content_batches to authenticated;
