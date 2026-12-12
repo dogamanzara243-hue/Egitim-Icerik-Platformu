@@ -1,0 +1,55 @@
+(function(){
+'use strict';
+var db=null;
+function esc(x){return String(x||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function getDB(){db=window.platformDB||db;return db}
+function modules(){return state.modules||[]}
+function moduleOptions(){return modules().map(function(m){return '<option value="'+m.id+'">'+m.no+'. '+esc(m.title)+'</option>'}).join('')}
+function fillModuleSelects(){['lessonModule','resourceModule','questionModule'].forEach(function(id){var e=document.getElementById(id);if(e){var old=e.value;e.innerHTML=moduleOptions();if(old)e.value=old}})}
+function syncAnnouncementAdmin(){var e=document.getElementById('announcementAdmin');if(e)e.style.display=window.platformProfile&&window.platformProfile.role==='admin'?'block':'none'}
+function addNavAndPanels(){
+ var nav=document.querySelector('nav'),main=document.querySelector('main');
+ if(!nav||!main||document.getElementById('linkedLessons'))return;
+ var items=[['lessons','📖','Dersler'],['resources','📎','Kaynaklar'],['questions','📝','Sınav Soruları'],['announcements','📢','Duyurular']];
+ items.forEach(function(x){var b=document.createElement('button');b.dataset.page=x[0];b.innerHTML=x[1]+' <span>'+x[2]+'</span>';b.onclick=function(){go(x[0],b)};nav.appendChild(b)});
+ main.insertAdjacentHTML('beforeend',
+ '<section class="panel" id="lessons"><div class="card"><h2>Ders yönetimi</h2><p class="hint">Dersler bir modüle bağlıdır. Modül sırası ve ders sırası birlikte korunur.</p><div class="grid"><div><label>Modül</label><select id="lessonModule"></select></div><div><label>Ders numarası</label><input id="lessonNo" type="number" min="1" value="1"></div></div><label>Ders başlığı</label><input id="lessonTitle" placeholder="Ders başlığı"><label>Ders süresi</label><input id="lessonDuration" placeholder="Örn. 45 dakika"><label>Video bağlantısı</label><input id="lessonVideo" placeholder="https://..."><label>Ders metni</label><textarea id="lessonContent" class="large" placeholder="Ders içeriği"></textarea><button class="btn primary full" id="saveLesson">Dersi kaydet</button><p id="lessonStatus" class="hint"></p></div><div class="card"><h2>Modüldeki dersler</h2><div id="lessonList"></div></div></section>'+
+ '<section class="panel" id="resources"><div class="card"><h2>Kaynak yönetimi</h2><p class="hint">Kaynaklar kurs ve modül ilişkisiyle arşivlenir; doğrulama durumu ayrıca tutulur.</p><label>Modül</label><select id="resourceModule"></select><label>Kaynak başlığı</label><input id="resourceTitle"><div class="grid"><div><label>Kurum / yayıncı</label><input id="resourcePublisher"></div><div><label>Kaynak türü</label><select id="resourceType"><option value="official">Resmî kaynak</option><option value="standard">Standart</option><option value="academic">Akademik</option><option value="guide">Kılavuz</option><option value="other">Diğer</option></select></div></div><label>URL</label><input id="resourceUrl" placeholder="https://..."><label>Doğrulama durumu</label><select id="resourceVerify"><option value="unverified">Henüz doğrulanmadı</option><option value="verified">Doğrulandı</option><option value="outdated">Güncelliği kontrol edilmeli</option></select><label>Not</label><textarea id="resourceNotes"></textarea><button class="btn primary full" id="saveResource">Kaynağı kaydet</button><p id="resourceStatus" class="hint"></p></div><div class="card"><h2>Kayıtlı kaynaklar</h2><div id="resourceList"></div></div></section>'+
+ '<section class="panel" id="questions"><div class="card"><h2>Sınav sorusu oluştur</h2><p class="hint">Sorular ilgili modüle bağlanır; cevap ve açıklama aynı kayıtta tutulur.</p><label>Modül</label><select id="questionModule"></select><label>Soru</label><textarea id="questionText"></textarea><div class="grid"><div><label>A seçeneği</label><input id="optA"></div><div><label>B seçeneği</label><input id="optB"></div><div><label>C seçeneği</label><input id="optC"></div><div><label>D seçeneği</label><input id="optD"></div></div><div class="grid"><div><label>Doğru cevap</label><select id="questionAnswer"><option>A</option><option>B</option><option>C</option><option>D</option></select></div><div><label>Zorluk</label><select id="questionDifficulty"><option value="easy">Kolay</option><option value="medium" selected>Orta</option><option value="hard">Zor</option></select></div></div><label>Açıklama</label><textarea id="questionExplanation"></textarea><button class="btn primary full" id="saveQuestion">Soruyu kaydet</button><p id="questionStatus" class="hint"></p></div><div class="card"><h2>Modül soru havuzu</h2><div id="questionList"></div></div></section>'+
+ '<section class="panel" id="announcements"><div class="card"><h2>Duyurular</h2><div id="announcementAdmin"><label>Başlık</label><input id="announcementTitle"><label>Duyuru metni</label><textarea id="announcementBody"></textarea><button class="btn primary full" id="saveAnnouncement">Duyuruyu yayımla</button><p id="announcementStatus" class="hint"></p></div><div id="announcementList"></div></div></section>');
+ document.getElementById('saveLesson').onclick=saveLesson;
+ document.getElementById('saveResource').onclick=saveResource;
+ document.getElementById('saveQuestion').onclick=saveQuestion;
+ document.getElementById('saveAnnouncement').onclick=saveAnnouncement;
+ ['lessonModule','resourceModule','questionModule'].forEach(function(id){document.getElementById(id).innerHTML=moduleOptions()});
+ window.refreshLinkedPermissions=syncAnnouncementAdmin;syncAnnouncementAdmin();
+ var oldGo=window.go;
+ window.go=function(id,btn){oldGo(id,btn);fillModuleSelects();if(id==='lessons')loadLessons();if(id==='resources')loadResources();if(id==='questions')loadQuestions();if(id==='announcements'){syncAnnouncementAdmin();loadAnnouncements()}};
+}
+function status(id,t){var e=document.getElementById(id);if(e)e.textContent=t}
+function saveLesson(){
+ var d=getDB(),m=document.getElementById('lessonModule').value;
+ if(!d||!window.platformUser||!m){status('lessonStatus','Supabase bağlantısı, onaylı üyelik ve modül gerekli.');return}
+ var no=Number(document.getElementById('lessonNo').value||1);
+ d.from('lessons').upsert({module_id:m,lesson_no:no,title:document.getElementById('lessonTitle').value.trim(),duration:document.getElementById('lessonDuration').value.trim(),video_url:document.getElementById('lessonVideo').value.trim(),content:document.getElementById('lessonContent').value,sort_order:no},{onConflict:'module_id,lesson_no'}).then(function(r){status('lessonStatus',r.error?r.error.message:'Ders kaydedildi.');loadLessons()});
+}
+function loadLessons(){var d=getDB(),m=document.getElementById('lessonModule').value;if(!d||!m)return;d.from('lessons').select('*').eq('module_id',m).order('lesson_no').then(function(r){document.getElementById('lessonList').innerHTML=r.error?esc(r.error.message):r.data.map(function(x){return '<div class="item"><b>'+x.lesson_no+'. '+esc(x.title)+'</b><div class="hint">'+esc(x.duration)+' · '+esc(x.status)+'</div></div>'}).join('')||'<p class="hint">Bu modülde henüz ders yok.</p>'})}
+function saveResource(){
+ var d=getDB(),m=document.getElementById('resourceModule').value;
+ if(!d||!m||!window.platformUser)return;
+ d.from('resources').insert({course_id:window.platformCourseId,module_id:m,title:document.getElementById('resourceTitle').value.trim(),publisher:document.getElementById('resourcePublisher').value.trim(),resource_type:document.getElementById('resourceType').value,url:document.getElementById('resourceUrl').value.trim(),verification_status:document.getElementById('resourceVerify').value,notes:document.getElementById('resourceNotes').value,created_by:window.platformUser.id}).then(function(r){status('resourceStatus',r.error?r.error.message:'Kaynak kaydedildi.');loadResources()});
+}
+function loadResources(){var d=getDB(),m=document.getElementById('resourceModule').value;if(!d||!m)return;d.from('resources').select('*').eq('module_id',m).order('created_at',{ascending:false}).then(function(r){document.getElementById('resourceList').innerHTML=r.error?esc(r.error.message):r.data.map(function(x){return '<div class="item"><b>'+esc(x.title)+'</b><div class="hint">'+esc(x.publisher)+' · '+esc(x.verification_status)+'</div>'+(x.url?'<a href="'+esc(x.url)+'" target="_blank" rel="noopener">Kaynağı aç</a>':'')+'</div>'}).join('')||'<p class="hint">Kaynak bulunmuyor.</p>'})}
+function saveQuestion(){
+ var d=getDB(),m=document.getElementById('questionModule').value;
+ if(!d||!m||!window.platformUser)return;
+ var options=['A','B','C','D'].map(function(k){return {key:k,text:document.getElementById('opt'+k).value.trim()}});
+ if(!document.getElementById('questionText').value.trim()||options.some(function(x){return !x.text})){status('questionStatus','Soru ve dört seçenek gerekli.');return}
+ d.from('questions').insert({course_id:window.platformCourseId,module_id:m,question_text:document.getElementById('questionText').value.trim(),options:options,correct_answer:document.getElementById('questionAnswer').value,difficulty:document.getElementById('questionDifficulty').value,explanation:document.getElementById('questionExplanation').value,created_by:window.platformUser.id}).then(function(r){status('questionStatus',r.error?r.error.message:'Soru kaydedildi.');loadQuestions()});
+}
+function loadQuestions(){var d=getDB(),m=document.getElementById('questionModule').value;if(!d||!m)return;d.from('questions').select('*').eq('module_id',m).order('created_at',{ascending:false}).then(function(r){document.getElementById('questionList').innerHTML=r.error?esc(r.error.message):r.data.map(function(x){return '<div class="item"><b>'+esc(x.question_text)+'</b><div class="hint">Doğru cevap: '+esc(x.correct_answer)+' · '+esc(x.difficulty)+'</div></div>'}).join('')||'<p class="hint">Soru bulunmuyor.</p>'})}
+function saveAnnouncement(){var d=getDB();if(!d||!window.platformUser||!window.platformProfile||window.platformProfile.role!=='admin')return;d.from('announcements').insert({title:document.getElementById('announcementTitle').value.trim(),body:document.getElementById('announcementBody').value,status:'published',published_at:new Date().toISOString(),created_by:window.platformUser.id}).then(function(r){status('announcementStatus',r.error?r.error.message:'Duyuru yayımlandı.');loadAnnouncements()})}
+function loadAnnouncements(){var d=getDB();if(!d)return;d.from('announcements').select('*').eq('status','published').order('published_at',{ascending:false}).then(function(r){document.getElementById('announcementList').innerHTML=r.error?esc(r.error.message):'<h3>Yayımlanmış duyurular</h3>'+r.data.map(function(x){return '<div class="item"><b>'+esc(x.title)+'</b><p>'+esc(x.body)+'</p><small>'+new Date(x.published_at||x.created_at).toLocaleString('tr-TR')+'</small></div>'}).join('')})}
+function init(){addNavAndPanels();fillModuleSelects()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
