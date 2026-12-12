@@ -25,8 +25,8 @@ function addUI(){
  el('aiBuildPrompt').onclick=buildPrompt;el('aiCopyPrompt').onclick=function(){copy('aiPrompt')};el('aiDownloadPrompt').onclick=downloadPrompt;
  el('aiValidate').onclick=validateInput;el('aiSaveDraft').onclick=saveDraft;
  el('aiJsonFile').onchange=readJsonFile;
- el('aiClearFile').onclick=function(){el('aiJsonFile').value='';el('aiFileName').textContent='Henüz dosya seçilmedi.';activeBatch=null;validation=null;el('aiPreviewCard').style.display='none';el('aiValidation').textContent='';el('aiSaveStatus').textContent=''};
- el('aiReset').onclick=function(){activeBatch=null;validation=null;el('aiJsonFile').value='';el('aiFileName').textContent='Henüz dosya seçilmedi.';el('aiPreviewCard').style.display='none';el('aiValidation').textContent='';el('aiSaveStatus').textContent=''};
+ el('aiClearFile').onclick=function(){el('aiJsonFile').value='';window.aiJsonFileText='';el('aiFileName').textContent='Henüz dosya seçilmedi.';activeBatch=null;validation=null;el('aiPreviewCard').style.display='none';el('aiValidation').textContent='';el('aiSaveStatus').textContent=''};
+ el('aiReset').onclick=function(){activeBatch=null;validation=null;window.aiJsonFileText='';el('aiJsonFile').value='';el('aiFileName').textContent='Henüz dosya seçilmedi.';el('aiPreviewCard').style.display='none';el('aiValidation').textContent='';el('aiSaveStatus').textContent=''};
 }
 function buildPrompt(){
  var s=(typeof state!=='undefined'&&state.setup)||{};
@@ -40,7 +40,7 @@ function buildPrompt(){
 }
 function copy(id){var t=el(id).value;if(!t)return;if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){alert('Kopyalandı.')}).catch(function(){el(id).select();document.execCommand('copy')});else{el(id).select();document.execCommand('copy')}}
 function downloadPrompt(){var t=el('aiPrompt').value;if(!t)return alert('Önce prompt oluşturun.');var a=document.createElement('a'),u=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'}));a.href=u;a.download='tam-egitim-json-promptu.txt';a.click();URL.revokeObjectURL(u)}
-function readJsonFile(){var file=el('aiJsonFile').files&&el('aiJsonFile').files[0];activeBatch=null;validation=null;el('aiPreviewCard').style.display='none';el('aiValidation').textContent='';if(!file){el('aiFileName').textContent='Henüz dosya seçilmedi.';return}if(!/\\.json$/i.test(file.name)&&file.type!=='application/json'){el('aiFileName').textContent='Hata: Lütfen .json uzantılı dosya seç.';return}el('aiFileName').textContent='Okunuyor: '+file.name;var reader=new FileReader();reader.onload=function(){window.aiJsonFileText=String(reader.result||'').replace(/^\\uFEFF/,'');el('aiFileName').textContent='Seçilen dosya: '+file.name+' ('+Math.round(file.size/1024)+' KB)'};reader.onerror=function(){window.aiJsonFileText='';el('aiFileName').textContent='Dosya okunamadı. Başka bir JSON dosyası dene.'};reader.readAsText(file,'UTF-8')}
+function readJsonFile(){var file=el('aiJsonFile').files&&el('aiJsonFile').files[0];window.aiJsonFileText='';activeBatch=null;validation=null;el('aiPreviewCard').style.display='none';el('aiValidation').textContent='';if(!file){el('aiFileName').textContent='Henüz dosya seçilmedi.';return}if(!/\.json$/i.test(file.name)&&file.type!=='application/json'){el('aiFileName').textContent='Hata: Lütfen .json uzantılı dosya seç.';return}el('aiFileName').textContent='Okunuyor: '+file.name;var reader=new FileReader();reader.onload=function(){window.aiJsonFileText=String(reader.result||'').replace(/^\uFEFF/,'');el('aiFileName').textContent='Seçilen dosya: '+file.name+' ('+Math.round(file.size/1024)+' KB)'};reader.onerror=function(){window.aiJsonFileText='';el('aiFileName').textContent='Dosya okunamadı. Başka bir JSON dosyası dene.'};reader.readAsText(file,'UTF-8')}
 function validateData(d){
  var errors=[],warnings=[];
  if(!d||typeof d!=='object'||Array.isArray(d))return {errors:['En üst seviye JSON nesnesi olmalı.'],warnings:[]};
