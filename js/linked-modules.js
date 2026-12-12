@@ -6,6 +6,7 @@ function getDB(){db=window.platformDB||db;return db}
 function modules(){return state.modules||[]}
 function moduleOptions(){return modules().map(function(m){return '<option value="'+m.id+'">'+m.no+'. '+esc(m.title)+'</option>'}).join('')}
 function fillModuleSelects(){['lessonModule','resourceModule','questionModule'].forEach(function(id){var e=document.getElementById(id);if(e){var old=e.value;e.innerHTML=moduleOptions();if(old)e.value=old}})}
+function syncAnnouncementAdmin(){var e=document.getElementById('announcementAdmin');if(e)e.style.display=window.platformProfile&&window.platformProfile.role==='admin'?'block':'none'}
 function addNavAndPanels(){
  var nav=document.querySelector('nav'),main=document.querySelector('main');
  if(!nav||!main||document.getElementById('linkedLessons'))return;
@@ -21,9 +22,9 @@ function addNavAndPanels(){
  document.getElementById('saveQuestion').onclick=saveQuestion;
  document.getElementById('saveAnnouncement').onclick=saveAnnouncement;
  ['lessonModule','resourceModule','questionModule'].forEach(function(id){document.getElementById(id).innerHTML=moduleOptions()});
- if(window.platformProfile&&window.platformProfile.role!=='admin')document.getElementById('announcementAdmin').style.display='none';
+ window.refreshLinkedPermissions=syncAnnouncementAdmin;syncAnnouncementAdmin();
  var oldGo=window.go;
- window.go=function(id,btn){oldGo(id,btn);fillModuleSelects();if(id==='lessons')loadLessons();if(id==='resources')loadResources();if(id==='questions')loadQuestions();if(id==='announcements')loadAnnouncements()};
+ window.go=function(id,btn){oldGo(id,btn);fillModuleSelects();if(id==='lessons')loadLessons();if(id==='resources')loadResources();if(id==='questions')loadQuestions();if(id==='announcements'){syncAnnouncementAdmin();loadAnnouncements()}};
 }
 function status(id,t){var e=document.getElementById(id);if(e)e.textContent=t}
 function saveLesson(){
