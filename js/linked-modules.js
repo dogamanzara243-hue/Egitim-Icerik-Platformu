@@ -5,7 +5,8 @@ function esc(x){return String(x||'').replace(/[&<>"']/g,function(c){return {'&':
 function getDB(){db=window.platformDB||db;return db}
 function modules(){return state.modules||[]}
 function moduleOptions(){return modules().map(function(m){return '<option value="'+m.id+'">'+m.no+'. '+esc(m.title)+'</option>'}).join('')}
-function fillModuleSelects(){['lessonModule','resourceModule','questionModule'].forEach(function(id){var e=document.getElementById(id);if(e){var old=e.value;e.innerHTML=moduleOptions();if(old)e.value=old}})}\nfunction addNavAndPanels(){
+function fillModuleSelects(){['lessonModule','resourceModule','questionModule'].forEach(function(id){var e=document.getElementById(id);if(e){var old=e.value;e.innerHTML=moduleOptions();if(old)e.value=old}})}
+function addNavAndPanels(){
  var nav=document.querySelector('nav'),main=document.querySelector('main');
  if(!nav||!main||document.getElementById('linkedLessons'))return;
  var items=[['lessons','📖','Dersler'],['resources','📎','Kaynaklar'],['questions','📝','Sınav Soruları'],['announcements','📢','Duyurular']];
