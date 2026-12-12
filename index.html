@@ -230,6 +230,7 @@ Her kaynak için başlık, yayıncı, yayın tarihi, güncelleme tarihi, doğrud
 function docHtml(){let title=val('docTitle')||'Eğitim Modülü';let course=state.setup.course||'';let content=val('docContent');if(!content)return null;return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font:12pt/1.65 Arial;margin:2.5cm;color:#172534}h1{color:#173e5b}p{white-space:pre-wrap}.meta{color:#667}</style></head><body><h1>${esc(title)}</h1><p class="meta">${esc(course)} · Eğitim İçerik Üretim Platformu</p><hr><p>${esc(content)}</p><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js"></script>
 <script src="js/app-v2.js"></script>
+<script src="js/linked-modules.js"></script>
 </body></html>`}
 function downloadWord(){let h=docHtml();if(!h)return alert('Ders metni gerekli.');downloadBlob('egitim-modulu.doc',h,'application/msword')}
 function printPdf(){let h=docHtml();if(!h)return alert('Ders metni gerekli.');let w=window.open('','_blank');if(!w)return alert('Açılır pencereye izin verip tekrar deneyin.');w.document.write(h);w.document.close();setTimeout(()=>w.print(),500)}
