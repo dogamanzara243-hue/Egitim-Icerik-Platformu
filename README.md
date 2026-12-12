@@ -28,3 +28,12 @@ Kurs > Modül > Ders. Kaynaklar, sınav soruları, duyurular ve yapay zekâ içe
 
 ## Bu sürüm
 Mevcut içerik üretim ekranları korunmuştur. Üyelik/onay kapısı ve kurs-modül Supabase bağlantısı eklenmiştir. Ders, kaynak, sınav, duyuru, AI paketleri ve dışa aktarma ekranlarının ilişkisel CRUD bağlantıları sonraki aşamalarda tamamlanacaktır.
+
+## Modül Video Üretim Merkezi
+1. `supabase/module-video-migration.sql` dosyasının tamamını Supabase SQL Editor'da çalıştırın.
+2. Siteye onaylı hesabınızla giriş yapın ve **Modül Video Üretimi** bölümünü açın.
+3. Eğitim ve modül seçerek kaynak paketini oluşturun. Paket, o modülün ders metinlerini ve kayıtlı kaynaklarını birleştirir.
+4. TXT paketini NotebookLM'ye manuel olarak yükleyin; oluşturulan video talimatını kullanarak Studio > Video Overview bölümünden videoyu üretin.
+5. Video bağlantısını platforma kaydedin. Teknik/kurtarma içeriklerini yetkili uzmana inceletin ve durumunu kaydedin.
+
+NotebookLM video üretimi platformdan otomatik tetiklenmez. Yalnızca paylaşılmasına izin verilen, hassas olmayan içerikleri dış servislere aktarın. Video bağlantısını kaydetmek, kursu yayımlamaz; yayımlama mevcut yönetici iş akışından yapılır.
