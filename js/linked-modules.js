@@ -3,9 +3,9 @@
 var db=null;
 function esc(x){return String(x||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function getDB(){db=window.platformDB||db;return db}
-function modules(){return (window.state&&state.modules)||[]}
+function modules(){return state.modules||[]}
 function moduleOptions(){return modules().map(function(m){return '<option value="'+m.id+'">'+m.no+'. '+esc(m.title)+'</option>'}).join('')}
-function addNavAndPanels(){
+function fillModuleSelects(){['lessonModule','resourceModule','questionModule'].forEach(function(id){var e=document.getElementById(id);if(e){var old=e.value;e.innerHTML=moduleOptions();if(old)e.value=old}})}\nfunction addNavAndPanels(){
  var nav=document.querySelector('nav'),main=document.querySelector('main');
  if(!nav||!main||document.getElementById('linkedLessons'))return;
  var items=[['lessons','📖','Dersler'],['resources','📎','Kaynaklar'],['questions','📝','Sınav Soruları'],['announcements','📢','Duyurular']];
@@ -22,7 +22,7 @@ function addNavAndPanels(){
  ['lessonModule','resourceModule','questionModule'].forEach(function(id){document.getElementById(id).innerHTML=moduleOptions()});
  if(window.platformProfile&&window.platformProfile.role!=='admin')document.getElementById('announcementAdmin').style.display='none';
  var oldGo=window.go;
- window.go=function(id,btn){oldGo(id,btn);if(id==='lessons')loadLessons();if(id==='resources')loadResources();if(id==='questions')loadQuestions();if(id==='announcements')loadAnnouncements()};
+ window.go=function(id,btn){oldGo(id,btn);fillModuleSelects();if(id==='lessons')loadLessons();if(id==='resources')loadResources();if(id==='questions')loadQuestions();if(id==='announcements')loadAnnouncements()};
 }
 function status(id,t){var e=document.getElementById(id);if(e)e.textContent=t}
 function saveLesson(){
@@ -48,6 +48,6 @@ function saveQuestion(){
 function loadQuestions(){var d=getDB(),m=document.getElementById('questionModule').value;if(!d||!m)return;d.from('questions').select('*').eq('module_id',m).order('created_at',{ascending:false}).then(function(r){document.getElementById('questionList').innerHTML=r.error?esc(r.error.message):r.data.map(function(x){return '<div class="item"><b>'+esc(x.question_text)+'</b><div class="hint">Doğru cevap: '+esc(x.correct_answer)+' · '+esc(x.difficulty)+'</div></div>'}).join('')||'<p class="hint">Soru bulunmuyor.</p>'})}
 function saveAnnouncement(){var d=getDB();if(!d||!window.platformUser||!window.platformProfile||window.platformProfile.role!=='admin')return;d.from('announcements').insert({title:document.getElementById('announcementTitle').value.trim(),body:document.getElementById('announcementBody').value,status:'published',published_at:new Date().toISOString(),created_by:window.platformUser.id}).then(function(r){status('announcementStatus',r.error?r.error.message:'Duyuru yayımlandı.');loadAnnouncements()})}
 function loadAnnouncements(){var d=getDB();if(!d)return;d.from('announcements').select('*').eq('status','published').order('published_at',{ascending:false}).then(function(r){document.getElementById('announcementList').innerHTML=r.error?esc(r.error.message):'<h3>Yayımlanmış duyurular</h3>'+r.data.map(function(x){return '<div class="item"><b>'+esc(x.title)+'</b><p>'+esc(x.body)+'</p><small>'+new Date(x.published_at||x.created_at).toLocaleString('tr-TR')+'</small></div>'}).join('')})}
-function init(){addNavAndPanels();if(window.platformDB){['lessonModule','resourceModule','questionModule'].forEach(function(id){var e=document.getElementById(id);if(e)e.innerHTML=moduleOptions()})}}
+function init(){addNavAndPanels();fillModuleSelects()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
