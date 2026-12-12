@@ -51,12 +51,15 @@ async function run(batch){
    if(!found.data)courseId=null;
   }
   if(!courseId){
-   var cr=await db.from('courses').insert({title:String(course.title),audience:String(course.audience||''),level:String(course.level||''),purpose:String(course.purpose||''),created_by:user.id,status:'draft'}).select('id').single();
+   var cr=await db.from('courses').insert({title:String(course.title),description:String(course.description||''),audience:String(course.audience||''),level:String(course.level||''),purpose:String(course.purpose||''),total_duration:String(course.total_duration||''),scope_notes:String(course.scope_notes||''),created_by:user.id,status:'draft'}).select('id').single();
    if(cr.error)fail('Kurs oluşturulamadı: '+cr.error.message);
    courseId=cr.data.id;
    var savedCourse=await db.from('content_batches').update({imported_course_id:courseId}).eq('id',batch.id);
    if(savedCourse.error)fail('Kurs oluştu ancak batch bağlantısı kaydedilemedi: '+savedCourse.error.message);
    batch.imported_course_id=courseId;
+  }else{
+   var cu=await db.from('courses').update({title:String(course.title),description:String(course.description||''),audience:String(course.audience||''),level:String(course.level||''),purpose:String(course.purpose||''),total_duration:String(course.total_duration||''),scope_notes:String(course.scope_notes||'')}).eq('id',courseId);
+   if(cu.error)fail('Eğitim bilgileri güncellenemedi: '+cu.error.message);
   }
   for(var mi=0;mi<mods.length;mi++){
    var m=mods[mi]||{},no=Number(m.module_no||mi+1);
@@ -72,7 +75,7 @@ async function run(batch){
    }
    for(var ri=0;ri<(m.resources||[]).length;ri++){
     var r=m.resources[ri]||{},resourceKey='m'+no+'-r'+(ri+1);
-    var rr=await db.from('resources').upsert({course_id:courseId,module_id:moduleId,title:String(r.title||'Başlıksız kaynak'),publisher:String(r.publisher||''),resource_type:String(r.resource_type||'other'),url:String(r.url||''),verification_status:String(r.verification_status||'unverified'),notes:String(r.notes||''),created_by:user.id,source_batch_id:batch.id,source_item_key:resourceKey},{onConflict:'source_batch_id,source_item_key'});
+    var rr=await db.from('resources').upsert({course_id:courseId,module_id:moduleId,title:String(r.title||'Başlıksız kaynak'),publisher:String(r.publisher||''),published_on:/^\d{4}-\d{2}-\d{2}$/.test(String(r.published_on||''))?String(r.published_on):null,resource_type:String(r.resource_type||'other'),url:String(r.url||''),verification_status:String(r.verification_status||'unverified'),notes:String(r.notes||''),created_by:user.id,source_batch_id:batch.id,source_item_key:resourceKey},{onConflict:'source_batch_id,source_item_key'});
     if(rr.error)fail('Modül '+no+', kaynak '+(ri+1)+' kaydedilemedi: '+rr.error.message);
     totals.resources++;
    }
