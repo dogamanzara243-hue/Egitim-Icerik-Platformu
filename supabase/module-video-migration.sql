@@ -24,14 +24,7 @@ create policy module_videos_select on public.module_videos
 for select to authenticated
 using (
   public.is_approved_member()
-  and (
-    public.can_manage_module(module_id)
-    or exists (
-      select 1 from public.modules m
-      join public.courses c on c.id=m.course_id
-      where m.id=module_videos.module_id and c.status='published'
-    )
-  )
+  and public.can_manage_module(module_id)
 );
 
 create policy module_videos_manage on public.module_videos
