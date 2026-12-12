@@ -25,8 +25,8 @@ function addUI(){
  el('aiValidate').onclick=validateInput;el('aiExample').onclick=example;el('aiSaveDraft').onclick=saveDraft;el('aiReset').onclick=function(){activeBatch=null;validation=null;el('aiJsonInput').value='';el('aiPreviewCard').style.display='none';el('aiValidation').textContent='';el('aiSaveStatus').textContent=''};
 }
 function buildPrompt(){
- var s=window.state&&state.setup||{},course=s.course||el('masterCourse')&&el('masterCourse').value.trim()||'Eğitim adı belirtilmedi';
- var mods=window.state&&state.modules||[],moduleText=mods.map(function(m){return m.no+'. '+m.title+' ('+(m.duration||'süre belirtilmedi')+') — '+(m.goals||'kazanımları belirle')}).join('\n')||'Modül yapısını konuya göre öner.';
+ var s=(typeof state!=='undefined'&&state.setup)||{},course=s.course||el('masterCourse')&&el('masterCourse').value.trim()||'Eğitim adı belirtilmedi';
+ var mods=(typeof state!=='undefined'&&state.modules)||[],moduleText=mods.map(function(m){return m.no+'. '+m.title+' ('+(m.duration||'süre belirtilmedi')+') — '+(m.goals||'kazanımları belirle')}).join('\n')||'Modül yapısını konuya göre öner.';
  var scope=el('aiScope').value,extra=el('aiExtra').value.trim()||'Ek talimat yok.';
  var includeLessons=scope!=='quiz',includeQuestions=scope!=='lessons',includeResources=scope==='complete';
  var schema={schema_version:1,course:{title:'Eğitim adı',audience:'Hedef kitle',level:'Temel/Orta/İleri/Uzman',purpose:'Eğitim amacı'},modules:[{module_no:1,title:'Modül başlığı',duration:'2 saat',learning_goals:['Ölçülebilir kazanım'],lessons:includeLessons?[{lesson_no:1,title:'Ders başlığı',duration:'45 dakika',content:'Tam ders metni',video_url:''}]:[],resources:includeResources?[{title:'Kaynak başlığı',publisher:'Kurum/yayıncı',resource_type:'official|standard|academic|guide|other',url:'https://...',verification_status:'unverified|verified|outdated',notes:''}]:[],questions:includeQuestions?[{question_text:'Soru metni',options:[{key:'A',text:'Seçenek A'},{key:'B',text:'Seçenek B'},{key:'C',text:'Seçenek C'},{key:'D',text:'Seçenek D'}],correct_answer:'A',explanation:'Açıklama',difficulty:'easy|medium|hard'}]:[]}]};
