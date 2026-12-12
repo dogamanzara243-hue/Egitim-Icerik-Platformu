@@ -100,7 +100,7 @@ body.sidebar-collapsed .sidebar-top button:after{content:'›';font-size:20px}
 <header>
  <div class="brand">Mobil uyumlu · GitHub Pages · Eğitim iş akışı</div>
  <h1>Eğitim İçerik Üretim Platformu</h1>
- <p>Planla · Araştırma talimatı oluştur · Ders dosyası hazırla · Video paketi üret · Portala aktar</p>
+ <p>Planla · Metin üret · PDF / Word hazırla · Video oluştur · MSB Akademi’ye aktar</p>
 </header>
 <div class="layout">
 <nav aria-label="Ana menü">
@@ -112,15 +112,15 @@ body.sidebar-collapsed .sidebar-top button:after{content:'›';font-size:20px}
  <button data-page="research" onclick="go('research',this)">🔎 <span>Kaynak Kontrolü</span></button>
  <button data-page="documents" onclick="go('documents',this)">📄 <span>Word / PDF</span></button>
  <button data-page="video" onclick="go('video',this)">🎬 <span>Video / NotebookLM</span></button>
- <button data-page="portal" onclick="go('portal',this)">🔗 <span>Portal Aktarımı</span></button>
+ <button data-page="portal" onclick="go('portal',this)">📦 <span>MSB Akademi Aktarım Paketi</span></button>
  <button data-page="archive" onclick="go('archive',this)">🗃️ <span>İçerik Arşivi</span></button>
 </nav>
 <main>
 <section class="panel active" id="home">
  <div class="card dashboard-hero">
-  <span class="tag">Eğitim Yönetim Merkezi</span>
-  <h2 style="margin-top:10px">Eğitimini kolayca oluştur ve yönet</h2>
-  <p>Beş adımda eğitimini hazırla, incelemeye gönder ve yayıma hazır hâle getir.</p>
+  <span class="tag">Eğitim İçerik Üretim Merkezi</span>
+  <h2 style="margin-top:10px">MSB Akademi için eğitim materyallerini üret</h2>
+  <p>Eğitim ve modüllerini hazırla; ders metni, PDF, Word ve video kaynak paketlerini üret. Son dosyaları MSB Akademi’ye manuel aktar.</p>
   <button class="btn primary full" onclick="go('educationWizard')">＋ Yeni eğitim oluştur</button>
  </div>
  <div class="grid dashboard-stats">
@@ -129,16 +129,16 @@ body.sidebar-collapsed .sidebar-top button:after{content:'›';font-size:20px}
  </div>
  <div class="grid dashboard-actions">
   <button class="dashboard-action" onclick="go('educationWizard')"><b>＋ Yeni eğitim</b><span>Adım adım eğitim hazırla</span></button>
-  <button class="dashboard-action" onclick="go('courseManagement')"><b>🎓 Eğitimlerim</b><span>Kursları ve dersleri yönet</span></button>
-  <button class="dashboard-action" onclick="go('adminContentReview')"><b>✓ Onay işlemleri</b><span>Yönetici inceleme kuyruğu</span></button>
-  <button class="dashboard-action" onclick="go('approvedImport')"><b>↗ Yayına hazırlık</b><span>Onaylı içeriği kursa aktar</span></button>
+  <button class="dashboard-action" onclick="go('courseManagement')"><b>🎓 Eğitimlerim</b><span>Üretim çalışmalarını ve ders içeriklerini düzenle</span></button>
+  <button class="dashboard-action" onclick="go('adminContentReview')"><b>✓ İçerik kalite kontrolü</b><span>Yönetici inceleme kuyruğu</span></button>
+  <button class="dashboard-action" onclick="go('approvedImport')"><b>↗ İçerik aktarım hazırlığı</b><span>Onaylı içeriği kursa aktar</span></button>
  </div>
  <div class="card"><h2>Nasıl çalışır?</h2>
   <div class="item"><b>1. Bilgileri gir:</b> Eğitim adı, hedef kitle ve süre.</div>
   <div class="item"><b>2. Modülleri ekle:</b> Ders planını oluştur.</div>
   <div class="item"><b>3. İçerik hazırla:</b> ChatGPT/Gemini ile içerik üret ve sisteme aktar.</div>
-  <div class="item"><b>4. İncelemeye gönder:</b> Yönetici içeriği kontrol eder.</div>
-  <div class="item"><b>5. Yayımla:</b> Onaylanan eğitim kursa aktarılır ve yayımlanır.</div>
+  <div class="item"><b>4. Kalite kontrolü:</b> İçerikleri yetkili uzmanla doğrula.</div>
+  <div class="item"><b>5. Aktarım:</b> Hazırlanan dosyaları indirip MSB Akademi’ye manuel yükle.</div>
  </div>
  <p class="hint">Yapay zekâ içeriği otomatik üretmez; platform güvenli biçimde üretim talimatı hazırlar. İçerikler insan kontrolünden geçmeden yayımlanmaz.</p>
 </section>
@@ -415,6 +415,7 @@ init();
 <script src="js/admin-review.js"></script>
 <script src="js/content-import.js"></script>
 <script src="js/course-management.js"></script>
+<script src="js/module-video-studio.js"></script>
 <script src="js/sidebar-menu.js"></script>
 <script src="js/education-wizard.js"></script>
 </body></html>

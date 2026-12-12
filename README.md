@@ -1,6 +1,6 @@
 # Eğitim İçerik Platformu
 
-GitHub Pages üzerinde çalışan eğitim içerik üretim ve yönetim platformu. Kullanıcı ve içerik kayıtları Supabase üzerinde tutulur.
+GitHub Pages üzerinde çalışan, MSB Akademi’ye manuel aktarılacak eğitim materyallerini hazırlama çalışma alanı. Kullanıcı ve içerik kayıtları Supabase üzerinde tutulur.
 
 ## Kullanıcı akışı
 - Herkes e-posta ile kayıt olabilir.
@@ -9,7 +9,7 @@ GitHub Pages üzerinde çalışan eğitim içerik üretim ve yönetim platformu.
 - Onaylanmış üyeler eğitim çalışma alanına erişir.
 
 ## Veri yapısı
-Kurs > Modül > Ders. Kaynaklar, sınav soruları, duyurular ve yapay zekâ içerik paketleri ilgili kurs/modül/ders kayıtlarına bağlanır.
+Üretim çalışması > Modül > Ders. Ders metinleri ve kaynaklar modüllere bağlanır. Platform öğrenciye eğitim sunmaz ve MSB Akademi’de yayın yapmaz.
 
 ## Supabase kurulumu
 1. Supabase projesi oluşturun.
@@ -28,3 +28,12 @@ Kurs > Modül > Ders. Kaynaklar, sınav soruları, duyurular ve yapay zekâ içe
 
 ## Bu sürüm
 Mevcut içerik üretim ekranları korunmuştur. Üyelik/onay kapısı ve kurs-modül Supabase bağlantısı eklenmiştir. Ders, kaynak, sınav, duyuru, AI paketleri ve dışa aktarma ekranlarının ilişkisel CRUD bağlantıları sonraki aşamalarda tamamlanacaktır.
+
+## Modül İçerik ve Video Üretim Merkezi
+1. `supabase/module-video-migration.sql` dosyasının tamamını Supabase SQL Editor'da çalıştırın.
+2. Siteye onaylı hesabınızla giriş yapın ve **Modül Video ve Dosya Üretimi** bölümünü açın.
+3. Eğitim ve modül seçerek kaynak paketini oluşturun. Paket, o modülün ders metinlerini ve kayıtlı kaynaklarını birleştirir.
+4. TXT paketini NotebookLM'ye manuel olarak yükleyin; oluşturulan video talimatını kullanarak Studio > Video Overview bölümünden videoyu üretin.
+5. Modül Word belgesini veya PDF çıktısını alın. PDF, tarayıcının yazdırma penceresinden kaydedilir; Word çıktısı Word uyumlu `.doc` dosyasıdır, gerçek `.docx` değildir. Tüm eğitim için tek Word/PDF çıktısı da alınabilir. Video bağlantısını platforma kaydedin ve teknik içerikleri yetkili uzmana inceletin.
+
+NotebookLM video üretimi platformdan otomatik tetiklenmez. Yalnızca paylaşılmasına izin verilen, hassas olmayan içerikleri dış servislere aktarın. Bu platformdan MSB Akademi’ye otomatik yükleme veya eğitim yayımlama yapılmaz. Hazırlanan dosyalar indirilir ve yetkili kullanıcı tarafından MSB Akademi’ye manuel yüklenir.
