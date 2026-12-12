@@ -14,7 +14,7 @@ function add(){
  if(!b){b=document.createElement('button');b.dataset.page='educationWizard';b.innerHTML='✨ <span>Yeni Eğitim Oluştur</span>';b.onclick=function(){window.go('educationWizard',b);render()};nav.appendChild(b)}
  main.insertAdjacentHTML('beforeend','<section class="panel" id="educationWizard"><div id="wizardRoot"></div></section>');
  render();
- window.refreshEducationWizardRole=applyDashboardRole;applyDashboardRole();loadMyCourses();
+ window.refreshEducationWizardRole=applyDashboardRole;window.refreshEducationWizardCourses=loadMyCourses;applyDashboardRole();loadMyCourses();
 }
 function applyDashboardRole(){var p=profile(),actions=document.querySelectorAll('.dashboard-action');for(var i=1;i<actions.length;i++)actions[i].style.display=(!p||p.role!=='admin')?'none':''}
 function loadMyCourses(){
