@@ -34,6 +34,7 @@ async function resumeCourse(id){
  var batch=await d.from('content_batches').select('id,status').eq('course_id',id).eq('created_by',u.id).order('created_at',{ascending:false}).limit(1);
  step=batch.data&&batch.data.length?(batch.data[0].status==='draft'?4:5):(modules.length?3:2);render();
 }
+function render(){
  var root=E('wizardRoot');if(!root)return;
  var names=['Bilgiler','Modüller','İçerik','İnceleme','Yayın'];
  root.innerHTML='<div class="wizard-card"><span class="tag">5 adımlı eğitim sihirbazı</span><h2 style="margin-top:9px">Yeni eğitim oluştur</h2><p class="hint">Her adımı tamamladığında sonraki adıma geç. Çalışman taslak olarak saklanır.</p><div class="wizard-steps">'+names.map(function(n,i){var no=i+1;return '<div class="wizard-step '+(no===step?'current':no<step?'done':'')+'"><strong>'+(no<step?'✓':no)+'</strong>'+n+'</div>'}).join('')+'</div></div>'+stepContent();
