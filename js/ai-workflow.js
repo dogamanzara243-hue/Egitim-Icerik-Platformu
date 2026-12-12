@@ -43,16 +43,38 @@ function validateData(d){
  var errors=[],warnings=[];
  if(!d||typeof d!=='object'||Array.isArray(d))return {errors:['En üst seviye JSON nesnesi olmalı.'],warnings:[]};
  if(d.schema_version!==1)errors.push('schema_version değeri 1 olmalı.');
- if(!d.course||typeof d.course!=='object'||!String(d.course.title||'').trim())errors.push('course.title zorunludur.');
+ if(!d.course||typeof d.course!=='object'||Array.isArray(d.course)||!String(d.course.title||'').trim())errors.push('course.title zorunludur.');
  if(!Array.isArray(d.modules)||!d.modules.length)errors.push('modules en az bir modül içeren dizi olmalı.');
  (Array.isArray(d.modules)?d.modules:[]).forEach(function(m,i){
-  var n=i+1;if(!m||typeof m!=='object'){errors.push('Modül '+n+': nesne olmalı.');return}
+  var n=i+1;
+  if(!m||typeof m!=='object'||Array.isArray(m)){errors.push('Modül '+n+': nesne olmalı.');return}
   if(!String(m.title||'').trim())errors.push('Modül '+n+': title zorunlu.');
   if(!Number.isInteger(Number(m.module_no))||Number(m.module_no)<1)errors.push('Modül '+n+': module_no pozitif tam sayı olmalı.');
   ['learning_goals','lessons','resources','questions'].forEach(function(k){if(!Array.isArray(m[k]))errors.push('Modül '+n+': '+k+' dizi olmalı.')});
-  (m.lessons||[]).forEach(function(l,j){if(!String(l.title||'').trim())errors.push('Modül '+n+', ders '+(j+1)+': title zorunlu.');if(!String(l.content||'').trim())warnings.push('Modül '+n+', ders '+(j+1)+': ders metni boş.');if(l.lesson_no!==undefined&&(!Number.isInteger(Number(l.lesson_no))||Number(l.lesson_no)<1))errors.push('Modül '+n+', ders '+(j+1)+': lesson_no pozitif tam sayı olmalı.')});
-  (m.resources||[]).forEach(function(r,j){if(!String(r.title||'').trim())errors.push('Modül '+n+', kaynak '+(j+1)+': title zorunlu.');if(r.url&&!/^https?:\/\//i.test(r.url))warnings.push('Modül '+n+', kaynak '+(j+1)+': URL http/https ile başlamıyor.')});
-  (m.questions||[]).forEach(function(q,j){var label='Modül '+n+', soru '+(j+1);if(!String(q.question_text||'').trim())errors.push(label+': question_text zorunlu.');if(!Array.isArray(q.options)||q.options.length!==4)errors.push(label+': tam dört seçenek gerekli.');else{var keys=q.options.map(function(o){return String(o.key||'').toUpperCase()});if(['A','B','C','D'].some(function(k){return keys.indexOf(k)<0}))errors.push(label+': A, B, C ve D seçenek anahtarları gerekli.');if(q.options.some(function(o){return !String(o.text||'').trim()}))errors.push(label+': seçenek metinleri boş olamaz.');if(keys.indexOf(String(q.correct_answer||'').toUpperCase())<0)errors.push(label+': correct_answer A/B/C/D olmalı.');}if(!String(q.explanation||'').trim())warnings.push(label+': cevap açıklaması boş.')});
+  (Array.isArray(m.lessons)?m.lessons:[]).forEach(function(l,j){
+   if(!l||typeof l!=='object'||Array.isArray(l)){errors.push('Modül '+n+', ders '+(j+1)+': nesne olmalı.');return}
+   if(!String(l.title||'').trim())errors.push('Modül '+n+', ders '+(j+1)+': title zorunlu.');
+   if(!String(l.content||'').trim())warnings.push('Modül '+n+', ders '+(j+1)+': ders metni boş.');
+   if(l.lesson_no!==undefined&&(!Number.isInteger(Number(l.lesson_no))||Number(l.lesson_no)<1))errors.push('Modül '+n+', ders '+(j+1)+': lesson_no pozitif tam sayı olmalı.');
+  });
+  (Array.isArray(m.resources)?m.resources:[]).forEach(function(r,j){
+   if(!r||typeof r!=='object'||Array.isArray(r)){errors.push('Modül '+n+', kaynak '+(j+1)+': nesne olmalı.');return}
+   if(!String(r.title||'').trim())errors.push('Modül '+n+', kaynak '+(j+1)+': title zorunlu.');
+   if(r.url&&!/^https?:\/\//i.test(r.url))warnings.push('Modül '+n+', kaynak '+(j+1)+': URL http/https ile başlamıyor.');
+  });
+  (Array.isArray(m.questions)?m.questions:[]).forEach(function(q,j){
+   var label='Modül '+n+', soru '+(j+1);
+   if(!q||typeof q!=='object'||Array.isArray(q)){errors.push(label+': nesne olmalı.');return}
+   if(!String(q.question_text||'').trim())errors.push(label+': question_text zorunlu.');
+   if(!Array.isArray(q.options)||q.options.length!==4)errors.push(label+': tam dört seçenek gerekli.');
+   else{
+    var keys=q.options.map(function(o){return o&&typeof o==='object'?String(o.key||'').toUpperCase():''});
+    if(['A','B','C','D'].some(function(k){return keys.indexOf(k)<0}))errors.push(label+': A, B, C ve D seçenek anahtarları gerekli.');
+    if(q.options.some(function(o){return !o||!String(o.text||'').trim()}))errors.push(label+': seçenek metinleri boş olamaz.');
+    if(keys.indexOf(String(q.correct_answer||'').toUpperCase())<0)errors.push(label+': correct_answer A/B/C/D olmalı.');
+   }
+   if(!String(q.explanation||'').trim())warnings.push(label+': cevap açıklaması boş.');
+  });
  });
  return {errors:errors,warnings:warnings};
 }
@@ -64,6 +86,7 @@ function validateInput(){
  var html=validation.errors.length?'<div class="notice"><b>Kontrol başarısız ('+validation.errors.length+')</b><ul>'+validation.errors.map(function(x){return '<li>'+safe(x)+'</li>'}).join('')+'</ul></div>':'<div class="success"><b>Yapısal kontrol başarılı.</b> İçerik hâlâ uzman incelemesi gerektirir.</div>';
  if(validation.warnings.length)html+='<div class="notice"><b>Uyarılar</b><ul>'+validation.warnings.map(function(x){return '<li>'+safe(x)+'</li>'}).join('')+'</ul></div>';
  el('aiValidation').innerHTML=html;el('aiPreviewCard').style.display='block';
+ if(validation.errors.length){el('aiPreview').innerHTML='<p class="notice">Önizleme için önce yukarıdaki yapısal hataları düzeltin.</p>';el('aiSaveDraft').disabled=true;return}
  var mods=d.modules||[],lessons=mods.reduce(function(a,m){return a+(m.lessons||[]).length},0),resources=mods.reduce(function(a,m){return a+(m.resources||[]).length},0),questions=mods.reduce(function(a,m){return a+(m.questions||[]).length},0);
  el('aiPreview').innerHTML='<h3>'+safe(d.course.title)+'</h3><p class="hint">'+safe(d.course.audience||'Hedef kitle belirtilmedi')+' · '+safe(d.course.level||'Seviye belirtilmedi')+' · '+safe(d.course.total_duration||'Süre belirtilmedi')+'</p><p>'+safe(d.course.description||d.course.purpose||'Eğitim açıklaması belirtilmedi')+'</p><div class="grid"><div class="stat"><strong>'+mods.length+'</strong><span class="muted">Modül</span></div><div class="stat"><strong>'+lessons+'</strong><span class="muted">Ders</span></div><div class="stat"><strong>'+resources+'</strong><span class="muted">Kaynak</span></div><div class="stat"><strong>'+questions+'</strong><span class="muted">Soru</span></div></div>'+mods.map(function(m){return '<div class="item"><b>'+safe(m.module_no)+'. '+safe(m.title)+'</b><div class="hint">'+(m.lessons||[]).length+' ders · '+(m.resources||[]).length+' kaynak · '+(m.questions||[]).length+' soru</div>'+((m.lessons||[]).map(function(l){return '<div class="hint">• '+safe(l.title)+'</div>'}).join(''))+'</div>'}).join('');
  el('aiSaveDraft').disabled=validation.errors.length>0;
