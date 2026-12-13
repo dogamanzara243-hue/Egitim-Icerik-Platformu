@@ -94,6 +94,26 @@ function addAudio(e){
  var a=new Audio();a.preload='metadata';a.onloadedmetadata=function(){say('evAudioStatus',f.name+' · '+Math.round(a.duration)+' saniye · ses dosyası hazır.');a.src='';};a.onerror=function(){say('evAudioStatus','Ses dosyası okunamadı veya tarayıcı formatı desteklemiyor.')};a.src=audioUrl;
 }
 function drawCover(ctx,img,w,h,alpha){var scale=Math.max(w/img.width,h/img.height),sw=w/scale,sh=h/scale,sx=(img.width-sw)/2,sy=(img.height-sh)/2;ctx.save();ctx.globalAlpha=alpha==null?1:alpha;ctx.drawImage(img,sx,sy,sw,sh,0,0,w,h);ctx.restore()}
+async function generateAudio(){
+ var textValue=el('evScriptText').value.trim(),d=db();
+ if(!textValue)return say('evTtsStatus','Önce seslendirilecek konuşma metnini gir.');
+ if(!d)return say('evTtsStatus','Önce platform hesabınla giriş yap ve Supabase bağlantısını kontrol et.');
+ if(textValue.length>12000)return say('evTtsStatus','Tek seferde en fazla 12.000 karakter seslendirilebilir. Metni bölümlere ayır.');
+ var btn=el('evGenerateAudio');btn.disabled=true;say('evTtsStatus','Yapay ses oluşturuluyor. Metnin uzunluğuna göre biraz sürebilir.');
+ try{
+  var result=await d.functions.invoke('generate-speech',{body:{text:textValue,voice:el('evTtsVoice').value,speed:Number(el('evTtsSpeed').value)||1},responseType:'blob'});
+  if(result.error)throw result.error;
+  var blob=result.data instanceof Blob?result.data:new Blob([result.data],{type:'audio/mpeg'});
+  if(!blob.size)throw new Error('Ses servisi boş dosya döndürdü.');
+  if(audioUrl)URL.revokeObjectURL(audioUrl);
+  audioUrl=URL.createObjectURL(blob);
+  var preview=el('evTtsPreview');preview.src=audioUrl;preview.style.display='block';
+  el('evTtsDownload').href=audioUrl;el('evTtsDownloadRow').style.display='flex';
+  say('evTtsStatus','MP3 hazır · '+(blob.size/1024).toFixed(0)+' KB. Bu ses video oluşturma aşamasında otomatik kullanılacak.');
+  say('evAudioStatus','Yapay zekâ ile oluşturulan MP3 hazır; video üretiminde kullanılacak.');
+ }catch(err){say('evTtsStatus','MP3 oluşturulamadı: '+(err&&err.message||'Bilinmeyen hata')+'. Supabase Edge Function dağıtımını ve OPENAI_API_KEY ayarını kontrol et.')}
+ finally{btn.disabled=false}
+}
 function renderVideo(){
  if(!scenes.length)return say('evRenderStatus','Önce en az bir görsel yükle.');
  if(!audioUrl)return say('evRenderStatus','Önce seslendirme dosyası yükle.');
