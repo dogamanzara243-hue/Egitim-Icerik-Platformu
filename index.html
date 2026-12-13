@@ -193,6 +193,74 @@ body.sidebar-collapsed .layout{grid-template-columns:76px minmax(0,1fr)}
 .ev-scene-info .rowbtn .btn{padding:7px 10px}
 @media(max-width:520px){.ev-scene{grid-template-columns:105px minmax(0,1fr);gap:9px}.ev-scene-info .rowbtn{gap:5px}.ev-scene-info .rowbtn .btn{padding:7px}}
 </style>
+
+<style id="responsivePolishV78">
+/* Responsive workspace polish */
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{min-width:320px;overflow-x:hidden}
+button,.btn,a,input,select,textarea{touch-action:manipulation}
+button,.btn{min-height:42px}
+.layout{width:100%;max-width:1240px;grid-template-columns:270px minmax(0,1fr);gap:18px;padding-left:16px;padding-right:16px}
+.layout>nav{position:sticky;top:12px;align-self:start;min-width:0}
+.layout>main{min-width:0;width:100%}
+.panel,.card,.wizard-card{min-width:0;max-width:100%}
+.card,.wizard-card{overflow-wrap:anywhere}
+input,select,textarea{max-width:100%;min-width:0}
+textarea{overflow-wrap:anywhere}
+.output{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;max-width:100%;font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;background:#f8fafc;border-color:#d5e0e9}
+.rowbtn{align-items:stretch}
+.rowbtn .btn{min-width:0}
+img,video,canvas,iframe{max-width:100%}
+table{display:block;max-width:100%;overflow-x:auto}
+pre{max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
+.layout>main>.panel{scroll-margin-top:12px}
+/* Hide the developer/version footer; retain the public-facing footer */
+body>footer,body footer:not(.public-footer){display:none!important}
+#sidebarToggle{min-height:42px}
+@media(max-width:900px){
+ .layout{grid-template-columns:235px minmax(0,1fr);gap:12px}
+ .layout>nav{width:235px}
+ .card,.wizard-card{padding:13px}
+}
+@media(max-width:760px){
+ header{padding:14px 14px 18px}
+ header h1{font-size:clamp(19px,5vw,23px);overflow-wrap:anywhere}
+ header p{font-size:12px}
+ .sidebar-mobile-toggle{display:inline-flex;margin:0 0 10px}
+ .layout{display:block!important;width:100%;margin:10px auto;padding:0 10px}
+ .layout>main{width:100%;min-width:0}
+ .layout>nav{z-index:40!important}
+ .card,.wizard-card{border-radius:12px;margin-bottom:10px;padding:13px}
+ h2{font-size:17px}
+ .grid{grid-template-columns:minmax(0,1fr)!important}
+ .rowbtn{display:grid;grid-template-columns:1fr}
+ .rowbtn .btn{width:100%}
+ .wizard-nav{flex-wrap:wrap}
+ .wizard-nav .btn{min-width:0}
+ .output{min-height:170px;font-size:12px}
+ .ev-scene{grid-template-columns: minmax(92px,34%) minmax(0,1fr)}
+ .ev-scene-info{min-width:0}
+ .ev-scene-info .rowbtn{display:flex;flex-wrap:wrap}
+ .ev-scene-info .rowbtn .btn{flex:1 1 90px}
+ .public-wrap{padding-left:14px;padding-right:14px}
+ .public-nav{align-items:flex-start}
+ .public-links{width:100%;gap:8px 12px}
+ .public-hero h1{font-size:clamp(27px,8vw,38px)}
+ .public-hero p{font-size:15px}
+}
+@media(max-width:420px){
+ .layout{padding-left:8px;padding-right:8px}
+ header{padding-left:12px;padding-right:12px}
+ .card,.wizard-card{padding:11px}
+ .wizard-steps{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .wizard-step{overflow-wrap:anywhere}
+ .ev-scene{grid-template-columns:1fr}
+ .ev-scene img{max-height:190px}
+ .public-links a{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
+</style>
+
 </head>
 <body>
 <div id="publicSite">
@@ -612,7 +680,7 @@ init();
 <script src="js/admin-review.js?v=7.8"></script>
 <script src="js/content-import.js?v=7.8"></script>
 <script src="js/course-management.js?v=7.8"></script>
-<script src="js/sidebar-menu.js?v=7.8"></script>
+<script src="js/sidebar-menu.js?v=7.9"></script>
 <script src="js/production-workflow.js?v=7.9"></script>
 <script src="js/media-prompt-tools.js?v=7.9"></script>
 <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>

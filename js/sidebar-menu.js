@@ -1,8 +1,8 @@
 (function(){
 'use strict';
 var groups=[
- {title:'Eğitim Oluşturma',pages:['educationWizard','setup','modules','aiWorkflow']},
- {title:'İçerik Araçları',pages:['master','research','documents','video','portal']},
+ {title:'Eğitim Tasarımı',pages:['educationWizard','setup','master','modules']},
+ {title:'İçerik ve Medya Üretimi',pages:['aiWorkflow','research','documents','video','portal']},
  {title:'Eğitim Yönetimi',pages:['courseManagement','lessons','resources','questions','announcements']},
  {title:'Onay ve Yayın',pages:['adminContentReview','approvedImport']},
  {title:'Arşiv',pages:['archive']}
