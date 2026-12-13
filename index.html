@@ -141,7 +141,7 @@ body.sidebar-collapsed .sidebar-top button:after{content:'›';font-size:20px}
 @media(max-width:760px){.public-grid{grid-template-columns:1fr}.public-hero{padding:38px 0}.public-links{gap:10px}.public-links a{font-size:12px}}
 </style>
 
-<style id="unifiedSidebarV76">
+<style id="unifiedSidebarV77">
 /* Unified production sidebar */
 .layout{grid-template-columns:270px minmax(0,1fr);gap:16px}
 .layout>nav{width:270px;padding:12px;max-height:calc(100vh - 24px);background:#fff;border:1px solid #d8e2eb;box-shadow:0 8px 26px #10243a0b}
@@ -167,6 +167,21 @@ body.sidebar-collapsed .layout{grid-template-columns:76px minmax(0,1fr)}
 }
 </style>
 
+<style id="workspaceNavigationV77">
+/* Workspace navigation: preserve legacy tools and keep the production flow discoverable */
+.workflow-nav-group{margin-top:7px;border-top:1px solid var(--line);padding-top:8px}
+.workflow-nav-group summary{color:#124d79!important;background:#edf4f9!important}
+.workflow-nav-group button[data-pw]{min-height:40px}
+#mediaProductionNav{margin-top:5px;border-bottom:1px solid #edf1f4}
+#mediaProductionNav summary{color:#124d79}
+#mediaProductionNav button[data-media-page],#mediaProductionNav button[data-slide-page]{display:flex!important;align-items:center;gap:8px;width:100%;text-align:left;white-space:normal}
+#mediaProductionNav button[data-slide-page="slides"]{font-weight:800;background:#f0f6fb;border-left:3px solid #1769aa}
+.layout>main>.panel{scroll-margin-top:16px}
+@media(max-width:760px){
+ .workflow-nav-group{margin-top:4px}
+ #mediaProductionNav button[data-media-page],#mediaProductionNav button[data-slide-page]{padding:11px 12px}
+}
+</style>
 </head>
 <body>
 <div id="publicSite">
@@ -395,7 +410,7 @@ body.sidebar-collapsed .layout{grid-template-columns:76px minmax(0,1fr)}
  </div>
 </section>
 </main></div>
-<footer>Eğitim İçerik Üretim Platformu · GitHub Pages için statik site · Sürüm 7.6</footer>
+<footer>Eğitim İçerik Üretim Platformu · GitHub Pages için statik site · Sürüm 7.7</footer>
 <script>
 const KEY='egitim_platform_v7';
 let state=load();
@@ -577,15 +592,15 @@ init();
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="js/config.js?v=7.6"></script>
-<script src="js/app-v2.js?v=7.6"></script>
-<script src="js/linked-modules.js?v=7.6"></script>
-<script src="js/ai-workflow.js?v=7.6"></script>
-<script src="js/admin-review.js?v=7.6"></script>
-<script src="js/content-import.js?v=7.6"></script>
-<script src="js/course-management.js?v=7.6"></script>
-<script src="js/sidebar-menu.js?v=7.6"></script>
-<script src="js/production-workflow.js?v=7.6"></script>
-<script src="js/media-prompt-tools.js?v=7.6"></script>
-<script src="js/slide-voice-tools.js?v=7.6"></script>
+<script src="js/config.js?v=7.7"></script>
+<script src="js/app-v2.js?v=7.7"></script>
+<script src="js/linked-modules.js?v=7.7"></script>
+<script src="js/ai-workflow.js?v=7.7"></script>
+<script src="js/admin-review.js?v=7.7"></script>
+<script src="js/content-import.js?v=7.7"></script>
+<script src="js/course-management.js?v=7.7"></script>
+<script src="js/sidebar-menu.js?v=7.7"></script>
+<script src="js/production-workflow.js?v=7.7"></script>
+<script src="js/media-prompt-tools.js?v=7.7"></script>
+<script src="js/slide-voice-tools.js?v=7.7"></script>
 </body></html>
