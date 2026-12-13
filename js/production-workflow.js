@@ -13,7 +13,7 @@ function download(name,text,type){var a=document.createElement('a'),u=URL.create
 function copy(text,msgId){if(!text)return;var done=function(){say(msgId||'pwNotice','Panoya kopyalandı.')};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done).catch(function(){fallback(text,msgId)});else fallback(text,msgId)}
 function fallback(text,msgId){var x=document.createElement('textarea');x.value=text;document.body.appendChild(x);x.select();try{document.execCommand('copy');say(msgId||'pwNotice','Panoya kopyalandı.')}catch(e){say(msgId||'pwNotice','Metni seçip elle kopyalayın.')}x.remove()}
 function add(){
- var nav=document.querySelector('nav'),main=document.querySelector('main');if(!nav||!main||el('productionWorkflow'))return;
+ var nav=document.querySelector('.layout>nav'),main=document.querySelector('.layout>main');if(!nav||!main||el('productionWorkflow'))return;
  nav.innerHTML='<div class="sidebar-top"><span class="sidebar-brand">İÇERİK ÜRETİM AKIŞI</span><button type="button" id="pwSidebarToggle" aria-label="Menüyü daralt">‹</button></div>'+
  '<div class="nav-group"><details open><summary>01 · Eğitim hazırlığı</summary><button class="active" data-pw="1">① <span>Eğitim başlığı ve prompt</span></button><button data-pw="2">② <span>JSON dosyasını yükle</span></button></details></div>'+
  '<div class="nav-group"><details open><summary>02 · İçerik üretimi</summary><button data-pw="3">③ <span>Modüller ve dersler</span></button><button data-pw="4">④ <span>NotebookLM ve videolar</span></button></details></div>'+
