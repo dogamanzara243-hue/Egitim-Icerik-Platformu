@@ -14,10 +14,12 @@ function copy(text,msgId){if(!text)return;var done=function(){say(msgId||'pwNoti
 function fallback(text,msgId){var x=document.createElement('textarea');x.value=text;document.body.appendChild(x);x.select();try{document.execCommand('copy');say(msgId||'pwNotice','Panoya kopyalandı.')}catch(e){say(msgId||'pwNotice','Metni seçip elle kopyalayın.')}x.remove()}
 function add(){
  var nav=document.querySelector('.layout>nav'),main=document.querySelector('.layout>main');if(!nav||!main||el('productionWorkflow'))return;
- nav.innerHTML='<div class="sidebar-top"><span class="sidebar-brand">İÇERİK ÜRETİM AKIŞI</span><button type="button" id="pwSidebarToggle" aria-label="Menüyü daralt">‹</button></div>'+
- '<div class="nav-group"><details open><summary>01 · Eğitim hazırlığı</summary><button class="active" data-pw="1">① <span>Eğitim başlığı ve prompt</span></button><button data-pw="2">② <span>JSON dosyasını yükle</span></button></details></div>'+
- '<div class="nav-group"><details open><summary>02 · İçerik üretimi</summary><button data-pw="3">③ <span>Modüller ve dersler</span></button><button data-pw="4">④ <span>NotebookLM ve videolar</span></button></details></div>'+
- '<div class="nav-group"><details open><summary>03 · Dışa aktarma</summary><button data-pw="5">⑤ <span>MSB Akademi aktarımı</span></button></details></div>';
+ nav.innerHTML='<div class="sidebar-top"><span class="sidebar-brand">EĞİTİM İÇERİK MERKEZİ</span><button type="button" id="pwSidebarToggle" aria-label="Menüyü daralt" title="Menüyü daralt">‹</button></div>'+
+ '<div class="nav-group"><details open><summary>01 · Eğitim hazırlığı</summary><button class="active" data-pw="1">✏️ <span>Eğitim başlığı ve prompt</span></button><button data-pw="2">📥 <span>JSON dosyasını yükle</span></button></details></div>'+
+ '<div class="nav-group"><details open><summary>02 · Ders ve modül üretimi</summary><button data-pw="3">📚 <span>Modüller ve dersler</span></button></details></div>'+
+ '<div class="nav-group"><details><summary>03 · Video ve kaynak paketi</summary><button data-pw="4">🎬 <span>NotebookLM ve videolar</span></button></details></div>'+
+ '<div class="nav-group"><details id="mediaProductionNav" open><summary>04 · Slayt, konuşma ve görsel üretimi</summary></details></div>'+
+ '<div class="nav-group"><details><summary>05 · Dışa aktarma</summary><button data-pw="5">📦 <span>MSB Akademi aktarımı</span></button></details></div>';
  main.innerHTML='<section class="panel active" id="productionWorkflow">'+
  '<div class="card"><span class="tag">Adım 1 / 5</span><h2 style="margin-top:9px">Eğitim başlığını gir, yapay zekâ promptunu oluştur</h2><p class="hint">Eğitim adını yaz. Platform; araştırma, müfredat, kaynakça, ders metinleri, ölçme soruları ve aktarılabilir JSON üretmesi için hazır talimat oluşturur. Promptu ChatGPT veya Gemini’ye kendin gönderirsin.</p>'+
  '<label>Eğitim başlığı *</label><input id="pwTitle" placeholder="Örn. Ağır Seviye Arama Kurtarma Eğitimi">'+
@@ -34,7 +36,7 @@ function add(){
  el('pwJsonFile').onchange=function(){var f=this.files&&this.files[0];say('pwFileName',f?f.name+' · '+Math.ceil(f.size/1024)+' KB':'Henüz dosya seçilmedi.');parsed=null;el('pwSaveJson').disabled=true;el('pwJsonPreview').innerHTML=''};
  el('pwCheckJson').onclick=checkJson;el('pwResetJson').onclick=resetJson;el('pwSaveJson').onclick=saveJson;el('pwFetchCourses').onclick=loadExistingCourses;el('pwLoadExisting').onclick=function(){loadExistingCourse(el('pwExistingCourse').value)};
 }
-function showStep(n,b){document.querySelectorAll('[data-pw]').forEach(function(x){x.classList.toggle('active',x===b)});var target={1:'pwTitle',2:'pwJsonFile',3:'pwModuleList',4:'pwModuleDetail',5:'pwPortalPanel'}[n];if(target&&el(target))el(target).scrollIntoView({behavior:'smooth',block:'start'})}
+function showStep(n,b){document.querySelectorAll('[data-pw],[data-media-page],[data-slide-page]').forEach(function(x){x.classList.toggle('active',x===b)});var target={1:'pwTitle',2:'pwJsonFile',3:'pwModuleList',4:'pwModuleDetail',5:'pwPortalPanel'}[n];if(target&&el(target))el(target).scrollIntoView({behavior:'smooth',block:'start'})}
 function makePrompt(){
  var title=el('pwTitle').value.trim();if(!title){say('pwPromptStatus','Eğitim başlığı zorunludur.');return}
  var audience=el('pwAudience').value.trim()||'Hedef kitleyi konuya göre analiz et ve gerekçelendir.';
