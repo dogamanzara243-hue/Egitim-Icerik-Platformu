@@ -90,9 +90,12 @@ function selectModule(i){
 }
 function syncLessonLevel(){
  var l=activeModule&&activeModule.lessons[Number(el('pwDetailLesson').value||0)];if(!l)return;
- el('pwDetailLevel').value=l.level||activeCourse.level||'Orta';
- el('pwDetailDepth').value=l.technical_depth||'Ayrıntılı';
- if(l.duration)el('pwDetailDuration').value=l.duration;
+ var level=l.level||activeCourse.level||'Orta';
+ el('pwDetailLevel').value=['Temel','Orta','İleri','Uzman'].indexOf(level)>=0?level:'Orta';
+ var depth=l.technical_depth||'Ayrıntılı';
+ el('pwDetailDepth').value=['Standart','Ayrıntılı','Derin teknik'].indexOf(depth)>=0?depth:'Ayrıntılı';
+ var durations=['20–30 dakika','30–45 dakika','45–60 dakika','60–90 dakika'];
+ el('pwDetailDuration').value=durations.indexOf(l.duration)>=0?l.duration:'30–45 dakika';
 }
 function buildLessonPrompt(){
  var i=Number(el('pwDetailLesson').value||0),l=activeModule.lessons[i];
@@ -107,7 +110,7 @@ async function importLessonPack(){
  var d=db(),i=Number(el('pwDetailLesson').value||0),l=activeModule&&activeModule.lessons[i];if(!d||!l){say('pwLessonStatus','Veritabanı bağlantısı veya ders seçimi bulunamadı.');return}
  try{
   var x=JSON.parse(el('pwLessonJson').value);if(!x||typeof x!=='object'||!x.lesson_title||!x.content)throw new Error('JSON içinde lesson_title ve content alanları zorunlu.');
-  var patch={level:String(x.level||el('pwDetailLevel').value),technical_depth:String(x.technical_depth||el('pwDetailDepth').value),duration:String(x.duration||el('pwDetailDuration').value),summary:String(x.summary||''),learning_objectives:Array.isArray(x.learning_objectives)?x.learning_objectives:[],content:String(x.content),instructor_notes:String(x.instructor_notes||''),narration_script:String(x.narration_script||''),storyboard:Array.isArray(x.storyboard)?x.storyboard:[],key_terms:Array.isArray(x.key_terms)?x.key_terms:[],assessment_questions:Array.isArray(x.assessment_questions)?x.assessment_questions:[]};
+  var patch={level:String(x.level||el('pwDetailLevel').value),technical_depth:String(x.technical_depth||el('pwDetailDepth').value),duration:String(x.duration||el('pwDetailDuration').value),summary:String(x.summary||''),learning_objectives:Array.isArray(x.learning_objectives)?x.learning_objectives:[],content:String(x.content),instructor_notes:String(x.instructor_notes||''),narration_script:String(x.narration_script||''),storyboard:Array.isArray(x.storyboard)?x.storyboard:[],key_terms:Array.isArray(x.key_terms)?x.key_terms:[],assessment_questions:Array.isArray(x.assessment_questions)?x.assessment_questions:[],source_gaps:Array.isArray(x.source_gaps)?x.source_gaps:[]};
   var r=await d.from('lessons').update(patch).eq('id',l.id).select('*').single();
   if(r.error){if(/column|schema cache|does not exist/i.test(r.error.message))throw new Error('Ders ayrıntı alanları henüz veritabanında yok. supabase/lesson-detail-migration.sql dosyasını Supabase SQL Editor’de çalıştır. Ayrıntı: '+r.error.message);throw new Error(r.error.message)}
   activeModule.lessons[i]=r.data;say('pwLessonStatus','Ders metni, seviye, teknik derinlik, seslendirme ve video sahne planı kaydedildi. MSB Akademi aktarım alanları güncellendi.');renderPortal();
