@@ -23,7 +23,7 @@ function init(){
  '<div class="card"><span class="tag">Aşama 2 · Konuşma metni</span><h2>Seslendirme metnini hazırla</h2><p class="hint">Dersin içeriğine göre seslendirme metni oluşturmak için prompt hazırlayabilir veya kendi metnini doğrudan yazıp/yapıştırabilirsin. Hazırladığın metni TXT olarak indirebilirsin.</p>'+
  '<div class="grid"><div><label>Hedef seslendirme süresi (dakika)</label><input id="evMinutes" type="number" min="1" max="180" value="5"></div><div><label>Anlatım tarzı</label><select id="evNarrationStyle"><option>Doğal, akıcı ve öğretici</option><option>Resmî ve kurumsal</option><option>Sakin, açıklayıcı ve anlaşılır</option><option>Teknik, ciddi ve ayrıntılı</option></select></div></div>'+
  '<button class="btn primary full" id="evMakeScriptPrompt">Konuşma metni hazırlama promptunu oluştur</button><label>Metin hazırlama promptu</label><textarea id="evScriptPrompt" class="output" placeholder="Konuşma metni hazırlama promptu burada..."></textarea><div class="rowbtn"><button class="btn soft" id="evCopyScriptPrompt">Promptu kopyala</button><button class="btn soft" id="evDownloadScriptPrompt">Promptu TXT indir</button></div>'+
- '<label>Seslendirmede okunacak nihai konuşma metni</label><textarea id="evScriptText" class="large" placeholder="Yapay zekâda hazırladığın veya kendi yazdığın konuşma metnini buraya yapıştır..."></textarea><div class="rowbtn"><button class="btn soft" id="evDownloadScript">Konuşma metnini TXT indir</button></div><div class="grid"><div><label>Yapay ses</label><select id="evTtsVoice"><option value="coral">Coral · Türkçe için doğal</option><option value="alloy">Alloy · Dengeli</option><option value="sage">Sage · Sakin</option><option value="marin">Marin · Akıcı</option><option value="cedar">Cedar · Tok</option><option value="verse">Verse · Anlatıcı</option></select></div><div><label>Konuşma hızı</label><select id="evTtsSpeed"><option value="0.85">Yavaş</option><option value="1" selected>Normal</option><option value="1.1">Akıcı</option></select></div></div><button class="btn primary full" id="evGenerateAudio">Yapay zekâ ile MP3 seslendir</button><p class="hint" id="evTtsStatus">MP3 üretimi için Supabase Edge Function ve OPENAI_API_KEY kurulumu gerekir.</p><audio id="evTtsPreview" controls style="display:none;width:100%"></audio><div class="rowbtn" id="evTtsDownloadRow" style="display:none"><a class="btn soft" id="evTtsDownload" download="egitim-seslendirme.mp3">MP3 dosyasını indir</a></div><p class="hint" id="evScriptStatus"></p></div>'+
+ '<label>Seslendirmede okunacak nihai konuşma metni</label><textarea id="evScriptText" class="large" placeholder="Yapay zekâda hazırladığın veya kendi yazdığın konuşma metnini buraya yapıştır..."></textarea><div class="rowbtn"><button class="btn soft" id="evDownloadScript">Konuşma metnini TXT indir</button></div><div class="grid"><div><label>Ücretsiz cihaz sesi</label><select id="evTtsVoice"><option value="">Türkçe sesler aranıyor...</option></select></div><div><label>Konuşma hızı</label><select id="evTtsSpeed"><option value="0.8">Yavaş</option><option value="1" selected>Normal</option><option value="1.15">Akıcı</option></select></div></div><div class="rowbtn"><button class="btn primary" id="evSpeakText">Ücretsiz sesli oku</button><button class="btn soft" id="evStopSpeech">Durdur</button></div><p class="hint" id="evTtsStatus">Cihazınızın veya tarayıcınızın yüklü sesleri kullanılır. İnternet ve API anahtarı gerekmez. Ses MP3 olarak indirilmez.</p><p class="hint" id="evScriptStatus"></p></div>'+
  '<div class="card"><span class="tag">Aşama 3 · Dosyaları yükle ve sırala</span><h2>Görselleri ve ses dosyasını ekle</h2><p class="hint">Görselleri toplu seçebilirsin. Yükleme sırasına göre listelenir; yukarı/aşağı düğmeleriyle sıralamayı değiştir. Her sahnenin ekranda kalma süresini ayarlayabilirsin.</p>'+
  '<label>Görseller (PNG, JPG, WEBP)</label><input id="evImages" type="file" accept="image/png,image/jpeg,image/webp" multiple><div id="evSceneList" class="ev-scene-list"><p class="hint">Henüz görsel eklenmedi.</p></div>'+
  '<label>Seslendirme dosyası (MP3, WAV, M4A veya tarayıcının desteklediği ses formatı)</label><input id="evAudio" type="file" accept="audio/*"><p class="hint" id="evAudioStatus">Henüz ses dosyası seçilmedi.</p>'+
@@ -36,7 +36,7 @@ function init(){
  el('evModule').addEventListener('change',function(){loadLessons(this.value)});
  el('evMakePrompts').onclick=makePrompts;el('evCopyPrompts').onclick=function(){copy('evPromptOut','evPromptStatus')};el('evDownloadPrompts').onclick=function(){download('egitim-gorsel-promptlari.txt',el('evPromptOut').value)};
  el('evMakeScriptPrompt').onclick=makeScriptPrompt;el('evCopyScriptPrompt').onclick=function(){copy('evScriptPrompt','evScriptStatus')};el('evDownloadScriptPrompt').onclick=function(){download('konusma-metni-hazirlama-promptu.txt',el('evScriptPrompt').value)};
- el('evDownloadScript').onclick=function(){if(!el('evScriptText').value.trim())return say('evScriptStatus','Önce konuşma metnini gir.');download('egitim-seslendirme-metni.txt',el('evScriptText').value)};el('evGenerateAudio').onclick=generateAudio;
+ el('evDownloadScript').onclick=function(){if(!el('evScriptText').value.trim())return say('evScriptStatus','Önce konuşma metnini gir.');download('egitim-seslendirme-metni.txt',el('evScriptText').value)};el('evSpeakText').onclick=speakText;el('evStopSpeech').onclick=stopSpeech;populateSpeechVoices();
  el('evImages').addEventListener('change',addImages);el('evAudio').addEventListener('change',addAudio);el('evRender').onclick=renderVideo;
  loadCourses();
 }
@@ -87,32 +87,41 @@ function renderSceneList(){
  box.querySelectorAll('[data-up]').forEach(function(b){b.onclick=function(){var i=+b.dataset.up;if(i>0){var t=scenes[i-1];scenes[i-1]=scenes[i];scenes[i]=t;renderSceneList()}}});
  box.querySelectorAll('[data-down]').forEach(function(b){b.onclick=function(){var i=+b.dataset.down;if(i<scenes.length-1){var t=scenes[i+1];scenes[i+1]=scenes[i];scenes[i]=t;renderSceneList()}}});
  box.querySelectorAll('[data-remove]').forEach(function(b){b.onclick=function(){var s=scenes.splice(+b.dataset.remove,1)[0];URL.revokeObjectURL(s.url);renderSceneList()}});
- box.querySelectorAll('[data-duration]').forEach(function(inp){inp.onchange=function(){scenes[+inp.dataset.duration].duration=Math.max(1,Math.min(120,Number(inp.value)||5));inp.value=scenes[+inp.dataset.duration].duration}});\n box.querySelectorAll('[data-caption]').forEach(function(inp){inp.oninput=function(){scenes[+inp.dataset.caption].caption=inp.value}});
+ box.querySelectorAll('[data-duration]').forEach(function(inp){inp.onchange=function(){scenes[+inp.dataset.duration].duration=Math.max(1,Math.min(120,Number(inp.value)||5));inp.value=scenes[+inp.dataset.duration].duration}});
+ box.querySelectorAll('[data-caption]').forEach(function(inp){inp.oninput=function(){scenes[+inp.dataset.caption].caption=inp.value}});
 }
 function addAudio(e){
  var f=e.target.files&&e.target.files[0];if(!f)return;if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=URL.createObjectURL(f);
  var a=new Audio();a.preload='metadata';a.onloadedmetadata=function(){say('evAudioStatus',f.name+' · '+Math.round(a.duration)+' saniye · ses dosyası hazır.');a.src='';};a.onerror=function(){say('evAudioStatus','Ses dosyası okunamadı veya tarayıcı formatı desteklemiyor.')};a.src=audioUrl;
 }
-function drawCover(ctx,img,w,h,alpha){var scale=Math.max(w/img.width,h/img.height),sw=w/scale,sh=h/scale,sx=(img.width-sw)/2,sy=(img.height-sh)/2;ctx.save();ctx.globalAlpha=alpha==null?1:alpha;ctx.drawImage(img,sx,sy,sw,sh,0,0,w,h);ctx.restore()}\nfunction drawCaption(ctx,text,w,h){if(!text)return;var maxWidth=w*.84,lineHeight=Math.round(h*.045),fontSize=Math.max(22,Math.round(h*.034)),words=String(text).split(/\s+/),lines=[],line='';ctx.save();ctx.font='600 '+fontSize+'px Arial';words.forEach(function(word){var test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test});if(line)lines.push(line);lines=lines.slice(0,3);var boxH=lines.length*lineHeight+fontSize,y=h-Math.round(h*.06)-boxH;ctx.fillStyle='rgba(0,0,0,.68)';ctx.fillRect(w*.06,y-fontSize*.45,w*.88,boxH+fontSize*.8);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='top';lines.forEach(function(t,i){ctx.fillText(t,w/2,y+i*lineHeight,maxWidth)});ctx.restore()}
-async function generateAudio(){
- var textValue=el('evScriptText').value.trim(),d=db();
+function drawCover(ctx,img,w,h,alpha){var scale=Math.max(w/img.width,h/img.height),sw=w/scale,sh=h/scale,sx=(img.width-sw)/2,sy=(img.height-sh)/2;ctx.save();ctx.globalAlpha=alpha==null?1:alpha;ctx.drawImage(img,sx,sy,sw,sh,0,0,w,h);ctx.restore()}
+function drawCaption(ctx,text,w,h){if(!text)return;var maxWidth=w*.84,lineHeight=Math.round(h*.045),fontSize=Math.max(22,Math.round(h*.034)),words=String(text).split(/\s+/),lines=[],line='';ctx.save();ctx.font='600 '+fontSize+'px Arial';words.forEach(function(word){var test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test});if(line)lines.push(line);lines=lines.slice(0,3);var boxH=lines.length*lineHeight+fontSize,y=h-Math.round(h*.06)-boxH;ctx.fillStyle='rgba(0,0,0,.68)';ctx.fillRect(w*.06,y-fontSize*.45,w*.88,boxH+fontSize*.8);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='top';lines.forEach(function(t,i){ctx.fillText(t,w/2,y+i*lineHeight,maxWidth)});ctx.restore()}
+function populateSpeechVoices(){
+ var select=el('evTtsVoice');if(!select||!window.speechSynthesis)return;
+ function fill(){
+  var voices=window.speechSynthesis.getVoices()||[],tr=voices.filter(function(v){return /^tr([-_]|$)/i.test(v.lang||'')});
+  var list=tr.length?tr:voices;
+  select.innerHTML=list.length?list.map(function(v){return '<option value="'+esc(v.name)+'">'+esc(v.name)+' · '+esc(v.lang||'dil bilinmiyor')+'</option>'}).join(''):'<option value="">Bu cihazda kullanılabilir ses bulunamadı</option>';
+  if(tr.length)select.selectedIndex=0;
+ }
+ fill();window.speechSynthesis.onvoiceschanged=fill;
+}
+function stopSpeech(){
+ if(window.speechSynthesis)window.speechSynthesis.cancel();
+ say('evTtsStatus','Sesli okuma durduruldu.');
+}
+function speakText(){
+ var textValue=el('evScriptText').value.trim();
  if(!textValue)return say('evTtsStatus','Önce seslendirilecek konuşma metnini gir.');
- if(!d)return say('evTtsStatus','Önce platform hesabınla giriş yap ve Supabase bağlantısını kontrol et.');
- if(textValue.length>12000)return say('evTtsStatus','Tek seferde en fazla 12.000 karakter seslendirilebilir. Metni bölümlere ayır.');
- var btn=el('evGenerateAudio');btn.disabled=true;say('evTtsStatus','Yapay ses oluşturuluyor. Metnin uzunluğuna göre biraz sürebilir.');
- try{
-  var result=await d.functions.invoke('generate-speech',{body:{text:textValue,voice:el('evTtsVoice').value,speed:Number(el('evTtsSpeed').value)||1},responseType:'blob'});
-  if(result.error)throw result.error;
-  var blob=result.data instanceof Blob?result.data:new Blob([result.data],{type:'audio/mpeg'});
-  if(!blob.size)throw new Error('Ses servisi boş dosya döndürdü.');
-  if(audioUrl)URL.revokeObjectURL(audioUrl);
-  audioUrl=URL.createObjectURL(blob);
-  var preview=el('evTtsPreview');preview.src=audioUrl;preview.style.display='block';
-  el('evTtsDownload').href=audioUrl;el('evTtsDownloadRow').style.display='flex';
-  say('evTtsStatus','MP3 hazır · '+(blob.size/1024).toFixed(0)+' KB. Bu ses video oluşturma aşamasında otomatik kullanılacak.');
-  say('evAudioStatus','Yapay zekâ ile oluşturulan MP3 hazır; video üretiminde kullanılacak.');
- }catch(err){say('evTtsStatus','MP3 oluşturulamadı: '+(err&&err.message||'Bilinmeyen hata')+'. Supabase Edge Function dağıtımını ve OPENAI_API_KEY ayarını kontrol et.')}
- finally{btn.disabled=false}
+ if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return say('evTtsStatus','Bu tarayıcı ücretsiz sesli okumayı desteklemiyor. Güncel Chrome veya Edge deneyin.');
+ window.speechSynthesis.cancel();
+ var utterance=new SpeechSynthesisUtterance(textValue),voices=window.speechSynthesis.getVoices()||[],chosen=voices.find(function(v){return v.name===el('evTtsVoice').value});
+ if(chosen){utterance.voice=chosen;utterance.lang=chosen.lang||'tr-TR'}else utterance.lang='tr-TR';
+ utterance.rate=Number(el('evTtsSpeed').value)||1;
+ utterance.onstart=function(){say('evTtsStatus','Ücretsiz cihaz sesiyle okunuyor. MP3 dosyası oluşturulmaz; video için ses dosyasını ayrıca yükleyebilirsin.')};
+ utterance.onend=function(){say('evTtsStatus','Sesli okuma tamamlandı.')};
+ utterance.onerror=function(e){say('evTtsStatus','Sesli okuma hatası: '+(e.error||'Tarayıcı hatası'))};
+ window.speechSynthesis.speak(utterance);
 }
 function renderVideo(){
  if(!scenes.length)return say('evRenderStatus','Önce en az bir görsel yükle.');

@@ -46,18 +46,9 @@ NotebookLM video üretimi platformdan otomatik tetiklenmez. Yalnızca paylaşıl
 - Reklam alanları yer tutucudur. Gerçek reklam yayını için reklam ağı hesabı/onayı, yayıncı kimliği ve gerekli gizlilik/çerez bilgilendirmeleri ayrıca tamamlanmalıdır.
 - Google'da üst sıra garantisi yoktur. Site yayına alındıktan sonra Google Search Console'da mülk doğrulanmalı ve sitemap gönderilmelidir.
 
-## Yapay zekâ ile MP3 seslendirme (isteğe bağlı)
-Video stüdyosundaki **Yapay zekâ ile MP3 seslendir** düğmesi, konuşma metnini Supabase Edge Function üzerinden OpenAI Text-to-Speech servisine gönderir. API anahtarı tarayıcıya konulmaz; yalnızca Supabase sunucu secret'ında tutulur.
-
-Kurulum:
-1. Supabase CLI ile projeye bağlanın: `supabase login` ve `supabase link --project-ref PROJE_REF`.
-2. OpenAI API anahtarını Supabase secret olarak ekleyin: `supabase secrets set OPENAI_API_KEY=... `.
-3. Fonksiyonu dağıtın: `supabase functions deploy generate-speech`.
-4. Onaylı bir kullanıcıyla video stüdyosunu açın. Konuşma metnini girin, ses ve hız seçin, **Yapay zekâ ile MP3 seslendir** düğmesine basın.
-5. Oluşan MP3 ön izlemede dinlenebilir, indirilebilir ve aynı oturumda video oluşturma aşamasında otomatik kullanılır.
-
-Notlar:
-- OpenAI API kullanımı ayrıca ücretlendirilir; ücretler ve kullanılabilirlik seçilen model/hesap koşullarına bağlıdır.
-- Her istekte en fazla 12.000 karakter işlenir. Uzun dersleri parçalara ayırın.
-- Konuşma metni ses üretimi için harici sağlayıcıya gönderilir. Gizli, kişisel, sınıflandırılmış veya operasyonel açıdan hassas askerî içerikleri bu servise göndermeyin.
-- Bu entegrasyon MP3 üretir; MP4 dışa aktarma bu tarayıcı tabanlı sürümde henüz garanti edilmez. Video çıktısı desteklenen tarayıcılarda WebM'dir.
+## Ücretsiz tarayıcı seslendirmesi
+- Video stüdyosu, cihazda/tarayıcıda kurulu olan sesleri Web Speech API ile kullanır. Harici TTS sağlayıcısı, API anahtarı veya seslendirme başına ödeme gerekmez.
+- Kullanılabilir Türkçe sesler cihaz ve tarayıcıya göre değişir. Bazı cihazlarda Türkçe ses bulunmayabilir veya sesler işletim sistemi tarafından indirilmiş olmalıdır.
+- Tarayıcı sesli okuması doğrudan MP3 dosyası üretmez. MP3/WAV gibi mevcut bir ses dosyasını ücretsiz olarak yükleyebilir; ardından görsellerle birleştirerek desteklenen tarayıcılarda WebM video oluşturabilirsin.
+- Ücretsiz tarayıcı sesleri ve video birleştirme işlemi yerel cihazda çalışır. Supabase veri saklama/kimlik doğrulama ve GitHub Pages hizmetlerinin ücretsiz plan sınırları bulunabilir; bu nedenle platformun hiçbir koşulda limitsiz veya tüm altyapı maliyetlerinden bağımsız olduğu garanti edilmez.
+- Harici yapay zekâ hizmetleri (ör. NotebookLM) kendi kullanım koşullarına ve ücretsiz kullanım sınırlarına tabidir; platform bunları otomatik çalıştırmaz.
