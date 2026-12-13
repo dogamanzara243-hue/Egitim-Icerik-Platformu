@@ -140,6 +140,33 @@ body.sidebar-collapsed .sidebar-top button:after{content:'›';font-size:20px}
 .public-muted{color:#65788a;font-size:13px}
 @media(max-width:760px){.public-grid{grid-template-columns:1fr}.public-hero{padding:38px 0}.public-links{gap:10px}.public-links a{font-size:12px}}
 </style>
+
+<style id="unifiedSidebarV76">
+/* Unified production sidebar */
+.layout{grid-template-columns:270px minmax(0,1fr);gap:16px}
+.layout>nav{width:270px;padding:12px;max-height:calc(100vh - 24px);background:#fff;border:1px solid #d8e2eb;box-shadow:0 8px 26px #10243a0b}
+.sidebar-top{padding:6px 6px 12px;margin-bottom:6px}
+.sidebar-brand{font-size:10px;letter-spacing:.13em;color:#526779}
+.sidebar-top button{width:34px;height:32px;background:#edf3f7;color:#174b70}
+.nav-group{padding:5px 0 8px;border-bottom:1px solid #edf1f4}
+.nav-group details{border-radius:10px;padding:2px}
+.nav-group summary{padding:10px 11px;font-size:11px;letter-spacing:.025em;color:#526779}
+.nav-group details[open] summary{background:#f2f6f9;color:#174d73}
+.nav-group summary:after{font-size:15px}
+.layout nav .nav-group button[data-pw],.layout nav .nav-group button[data-media-page],.layout nav .nav-group button[data-slide-page]{min-height:39px;padding:9px 10px 9px 15px;margin:2px 0;border-radius:8px;font-size:13px;line-height:1.35;color:#34495b;transition:background .15s ease,color .15s ease}
+.layout nav .nav-group button[data-pw]:hover,.layout nav .nav-group button[data-media-page]:hover,.layout nav .nav-group button[data-slide-page]:hover{background:#f0f5f8;color:#124d79}
+.layout nav .nav-group button.active{background:#e4f0f8;color:#124d79;font-weight:800;box-shadow:inset 3px 0 #1769aa}
+.layout nav button:focus-visible,.sidebar-top button:focus-visible{outline:3px solid #79b5dc;outline-offset:2px}
+#mediaProductionNav{padding-bottom:5px}
+body.sidebar-collapsed .layout{grid-template-columns:76px minmax(0,1fr)}
+@media(max-width:760px){
+ .layout{display:block!important}
+ .layout>nav{width:min(86vw,320px)!important;padding:14px!important}
+ .nav-group summary{font-size:12px}
+ .layout nav .nav-group button[data-pw],.layout nav .nav-group button[data-media-page],.layout nav .nav-group button[data-slide-page]{font-size:14px}
+}
+</style>
+
 </head>
 <body>
 <div id="publicSite">
@@ -368,7 +395,7 @@ body.sidebar-collapsed .sidebar-top button:after{content:'›';font-size:20px}
  </div>
 </section>
 </main></div>
-<footer>Eğitim İçerik Üretim Platformu · GitHub Pages için statik site · Sürüm 7.5</footer>
+<footer>Eğitim İçerik Üretim Platformu · GitHub Pages için statik site · Sürüm 7.6</footer>
 <script>
 const KEY='egitim_platform_v7';
 let state=load();
@@ -550,15 +577,15 @@ init();
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="js/config.js?v=7.5"></script>
-<script src="js/app-v2.js?v=7.5"></script>
-<script src="js/linked-modules.js?v=7.5"></script>
-<script src="js/ai-workflow.js?v=7.5"></script>
-<script src="js/admin-review.js?v=7.5"></script>
-<script src="js/content-import.js?v=7.5"></script>
-<script src="js/course-management.js?v=7.5"></script>
-<script src="js/sidebar-menu.js?v=7.5"></script>
-<script src="js/production-workflow.js?v=7.5"></script>
-<script src="js/media-prompt-tools.js?v=7.5"></script>
-<script src="js/slide-voice-tools.js?v=7.5"></script>
+<script src="js/config.js?v=7.6"></script>
+<script src="js/app-v2.js?v=7.6"></script>
+<script src="js/linked-modules.js?v=7.6"></script>
+<script src="js/ai-workflow.js?v=7.6"></script>
+<script src="js/admin-review.js?v=7.6"></script>
+<script src="js/content-import.js?v=7.6"></script>
+<script src="js/course-management.js?v=7.6"></script>
+<script src="js/sidebar-menu.js?v=7.6"></script>
+<script src="js/production-workflow.js?v=7.6"></script>
+<script src="js/media-prompt-tools.js?v=7.6"></script>
+<script src="js/slide-voice-tools.js?v=7.6"></script>
 </body></html>
