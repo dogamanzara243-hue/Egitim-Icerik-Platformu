@@ -99,9 +99,10 @@ function renderVideo(){
  if(!audioUrl)return say('evRenderStatus','Önce seslendirme dosyası yükle.');
  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)return say('evRenderStatus','Bu tarayıcı video kaydını desteklemiyor. Güncel Chrome veya Edge deneyin.');
  var parts=el('evResolution').value.split('x').map(Number),w=parts[0],h=parts[1],canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;var ctx=canvas.getContext('2d');
- var audio=new Audio();audio.src=audioUrl;audio.preload='auto';audio.crossOrigin='anonymous';
+ var audio=new Audio();audio.src=audioUrl;audio.preload='auto';
  audio.onloadedmetadata=function(){startRecording(audio,canvas,ctx,w,h)};
  audio.onerror=function(){say('evRenderStatus','Ses dosyası açılamadı. MP3 veya WAV deneyin.')};
+ audio.oncanplay=function(){if(!audio.dataset.started){audio.dataset.started='1';startRecording(audio,canvas,ctx,w,h)}};
  say('evRenderStatus','Ses dosyası hazırlanıyor...');audio.load();
 }
 async function startRecording(audio,canvas,ctx,w,h){
