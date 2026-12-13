@@ -3,8 +3,21 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10243a">
-<meta name="description" content="Eğitim içeriklerini planlama, kaynak kontrolü, ders dokümanı, video paketi ve portal aktarımı için mobil eğitim üretim platformu.">
-<title>Eğitim İçerik Üretim Platformu</title>
+<meta name="description" content="Eğitim içerik üretim platformu ile eğitim başlıklarından müfredat, modül, ders metni, kaynakça, PDF ve video hazırlık paketleri oluşturun. MSB Akademi'ye manuel aktarım için içerik üretin.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://dogamanzara243-hue.github.io/Egitim-Icerik-Platformu/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Eğitim İçerik Üretim Platformu">
+<meta property="og:description" content="Eğitim planı, modül, ders metni, kaynakça, PDF ve video hazırlık paketlerini tek çalışma alanında üretin.">
+<meta property="og:url" content="https://dogamanzara243-hue.github.io/Egitim-Icerik-Platformu/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Eğitim İçerik Üretim Platformu">
+<meta name="twitter:description" content="Eğitim materyali üretimi ve MSB Akademi'ye manuel aktarım hazırlığı.">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Eğitim İçerik Üretim Platformu","url":"https://dogamanzara243-hue.github.io/Egitim-Icerik-Platformu/","applicationCategory":"EducationalApplication","operatingSystem":"Web","inLanguage":"tr-TR","description":"Eğitim müfredatı, modül, ders metni, kaynakça, PDF ve video hazırlık materyalleri üretmek için web tabanlı çalışma alanı."}
+</script>
+<title>Eğitim İçerik Üretim Platformu | Ders, PDF ve Video Hazırlama</title>
 <style>
 :root{--navy:#10243a;--blue:#1769aa;--bg:#f2f5f8;--line:#d8e2eb;--ink:#1c2b39;--muted:#647586;--green:#167447}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial}
@@ -49,8 +62,8 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px 10px 28p
 .sidebar-top{display:flex;align-items:center;justify-content:space-between;padding:4px 5px 9px;border-bottom:1px solid var(--line);margin-bottom:4px}
 .sidebar-brand{font-size:10px;letter-spacing:.14em;font-weight:800;color:var(--muted)}
 .sidebar-top button{border:0;border-radius:8px;background:#e9eff4;color:var(--navy);width:32px;height:30px;font-size:20px;cursor:pointer}
-.layout nav button[data-page]{display:flex;align-items:center;width:100%;min-height:40px;white-space:normal}
-.layout nav button[data-page] span{display:inline!important}
+.layout nav button[data-page],.layout nav button[data-pw]{display:flex;align-items:center;width:100%;min-height:40px;white-space:normal}
+.layout nav button[data-page] span,.layout nav button[data-pw] span{display:inline!important}
 .layout nav .sidebar-home{font-weight:750;background:#f5f8fb}
 .nav-group{border-bottom:1px solid #edf1f4;padding:3px 0 6px}
 .nav-group summary{cursor:pointer;list-style:none;padding:9px 10px;border-radius:8px;font-size:12px;font-weight:800;color:#536779;display:flex;align-items:center;justify-content:space-between}
@@ -58,7 +71,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px 10px 28p
 .nav-group summary:after{content:'⌄';font-size:16px;color:#7c8b98}
 .nav-group:not([open]) summary:after{content:'›'}
 .nav-group[open] summary{color:#124d79;background:#f5f8fb}
-.nav-group button[data-page]{padding:9px 10px 9px 17px;font-size:13px;margin:1px 0}
+.nav-group button[data-page],.nav-group button[data-pw]{padding:9px 10px 9px 17px;font-size:13px;margin:1px 0}
 .nav-group button.active,.layout nav button.active{background:#e5f0f8;color:#124d79;font-weight:750}
 .sidebar-mobile-toggle{display:inline-flex;align-items:center;gap:8px;border:1px solid #ffffff55;border-radius:9px;background:#ffffff18;color:#fff;padding:7px 11px;font-weight:700;cursor:pointer;margin-bottom:12px}
 #sidebarBackdrop{display:none}
@@ -67,8 +80,8 @@ body.sidebar-collapsed .layout>nav{width:76px;padding:8px 6px}
 body.sidebar-collapsed .sidebar-brand,body.sidebar-collapsed .nav-group summary{font-size:0}
 body.sidebar-collapsed .nav-group summary{padding:8px 0;justify-content:center}
 body.sidebar-collapsed .nav-group summary:after{font-size:16px}
-body.sidebar-collapsed .layout nav button[data-page]{justify-content:center;padding:10px 5px;font-size:0;gap:0}
-body.sidebar-collapsed .layout nav button[data-page] span{display:none!important}
+body.sidebar-collapsed .layout nav button[data-page],body.sidebar-collapsed .layout nav button[data-pw]{justify-content:center;padding:10px 5px;font-size:0;gap:0}
+body.sidebar-collapsed .layout nav button[data-page] span,body.sidebar-collapsed .layout nav button[data-pw] span{display:none!important}
 body.sidebar-collapsed .sidebar-top{justify-content:center}
 body.sidebar-collapsed .sidebar-top button{font-size:0}
 body.sidebar-collapsed .sidebar-top button:after{content:'›';font-size:20px}
@@ -95,8 +108,102 @@ body.sidebar-collapsed .sidebar-top button:after{content:'›';font-size:20px}
 .wizard-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}.wizard-card h2{margin-bottom:6px}.wizard-nav{display:flex;gap:8px;justify-content:space-between;margin-top:14px}.wizard-nav .btn{flex:1}.wizard-module{border:1px solid var(--line);border-radius:10px;padding:12px;margin:9px 0}.wizard-module .muted{display:block}
 @media(max-width:600px){.wizard-steps{gap:3px}.wizard-step{font-size:9px;padding:7px 2px}.wizard-step strong{font-size:12px}.dashboard-actions{grid-template-columns:1fr 1fr}}
 </style>
+<style>
+#publicSite{background:#f3f6f9;color:#1c2b39;font:15px/1.65 system-ui,-apple-system,Segoe UI,Roboto,Arial}
+#publicSite *{box-sizing:border-box}
+#publicSite a{color:#1769aa}
+.public-wrap{max-width:1120px;margin:auto;padding:0 18px}
+.public-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 0;flex-wrap:wrap}
+.public-logo{font-weight:850;color:#10243a;letter-spacing:.02em}
+.public-links{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.public-links a{text-decoration:none;font-size:13px;font-weight:700;color:#34495b}
+.public-cta{background:#1769aa;color:#fff!important;text-decoration:none;padding:9px 14px;border-radius:9px;font-weight:750}
+.public-hero{background:linear-gradient(130deg,#10243a,#17658d);color:white;padding:54px 0 48px}
+.public-hero h1{font-size:clamp(29px,5vw,46px);line-height:1.12;max-width:760px;margin:8px 0 15px}
+.public-hero p{max-width:760px;color:#e1edf5;font-size:17px}
+.public-kicker{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:#bcd8e9;font-weight:800}
+.public-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.public-actions a{display:inline-block;padding:11px 16px;border-radius:9px;text-decoration:none;font-weight:750;background:#fff;color:#123c5a}
+.public-actions a.secondary{background:#ffffff18;color:#fff;border:1px solid #ffffff66}
+.public-section{padding:32px 0}
+.public-section h2{font-size:24px;color:#10243a;margin:0 0 12px}
+.public-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.public-card{background:#fff;border:1px solid #d8e2eb;border-radius:14px;padding:17px}
+.public-card h3{margin:0 0 7px;color:#10243a;font-size:16px}
+.public-card p{margin:0;color:#536779;font-size:14px}
+.public-steps{counter-reset:steps}
+.public-step{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #dfe7ee}
+.public-step:before{counter-increment:steps;content:counter(steps);flex:0 0 30px;height:30px;border-radius:50%;background:#e5f0f8;color:#124d79;display:grid;place-items:center;font-weight:800}
+.public-ad{border:1px dashed #aab9c7;border-radius:12px;min-height:90px;display:grid;place-items:center;text-align:center;color:#788896;background:#f8fafc;font-size:12px;padding:12px}
+.public-footer{background:#10243a;color:#dce8f1;padding:24px 0;font-size:13px}
+.public-footer a{color:#fff}
+.public-muted{color:#65788a;font-size:13px}
+@media(max-width:760px){.public-grid{grid-template-columns:1fr}.public-hero{padding:38px 0}.public-links{gap:10px}.public-links a{font-size:12px}}
+</style>
 </head>
 <body>
+<div id="publicSite">
+ <div class="public-wrap">
+  <nav class="public-nav" aria-label="Genel site menüsü">
+   <div class="public-logo">EĞİTİM İÇERİK MERKEZİ</div>
+   <div class="public-links">
+    <a href="#nasil-kullanilir">Nasıl Kullanılır?</a><a href="#ozellikler">Özellikler</a><a href="#hakkinda">Hakkında</a><a href="#sss">SSS</a>
+    <a class="public-cta" href="#giris" onclick="openPlatformAuth('signup');return false">Ücretsiz kayıt / Giriş</a>
+   </div>
+  </nav>
+ </div>
+ <section class="public-hero">
+  <div class="public-wrap">
+   <div class="public-kicker">Eğitim materyali hazırlama çalışma alanı</div>
+   <h1>Eğitim içeriklerinizi planlayın, üretin ve kullanıma hazır hale getirin.</h1>
+   <p>Eğitim başlığından hareketle araştırma promptu, modül ve ders içerikleri, kaynak bağlantıları, NotebookLM video paketi ve PDF çıktıları hazırlayın. Üretilen materyalleri kendi kurumunuzun eğitim sistemine manuel aktarın.</p>
+   <div class="public-actions"><a href="#giris" onclick="openPlatformAuth('signup');return false">Çalışma alanına katıl</a><a class="secondary" href="#nasil-kullanilir">Kullanımı incele</a></div>
+  </div>
+ </section>
+ <main class="public-wrap">
+  <section class="public-section" id="ozellikler">
+   <h2>Platform neler sunar?</h2>
+   <div class="public-grid">
+    <article class="public-card"><h3>Yapay zekâ için araştırma promptu</h3><p>Eğitim başlığına göre kapsam, hedef kitle, müfredat ve JSON çıktısı için talimat hazırlayın.</p></article>
+    <article class="public-card"><h3>Modül ve ders düzeni</h3><p>JSON dosyasını içe aktarın; modülleri, dersleri, öğrenme kazanımlarını ve kaynakları ayrı ayrı yönetin.</p></article>
+    <article class="public-card"><h3>Tıklanabilir kaynakça</h3><p>Kaynakların doğrudan internet adreslerini görün, ilgili belge veya kurum sayfasını yeni sekmede açın.</p></article>
+    <article class="public-card"><h3>NotebookLM video hazırlığı</h3><p>Modül kaynak metnini ve video üretim talimatını hazırlayın; NotebookLM'de manuel olarak kullanın.</p></article>
+    <article class="public-card"><h3>PDF ve belge çıktıları</h3><p>Modül materyallerini yazdırılabilir PDF veya düzenlenebilir belge çıktısına dönüştürün.</p></article>
+    <article class="public-card"><h3>Kurum sistemine aktarım</h3><p>İçerik ve kontrol listelerini dışa aktararak yetkili olduğunuz eğitim sistemine manuel aktarın.</p></article>
+   </div>
+  </section>
+  <section class="public-section" id="nasil-kullanilir">
+   <h2>Nasıl kullanılır?</h2>
+   <div class="public-card public-steps">
+    <div class="public-step"><div><b>Hesap oluşturun ve giriş yapın.</b><br><span class="public-muted">Çalışma alanına erişim için e-posta ile kayıt olun. Hesap onayı gerekiyorsa yönetici onayını bekleyin.</span></div></div>
+    <div class="public-step"><div><b>Eğitim başlığını girin.</b><br><span class="public-muted">Sistem, ChatGPT veya Gemini gibi bir yapay zekâ aracına gönderebileceğiniz araştırma ve JSON promptunu oluşturur.</span></div></div>
+    <div class="public-step"><div><b>JSON dosyasını yükleyin.</b><br><span class="public-muted">Yapay zekânın ürettiği geçerli JSON dosyasını yükleyerek eğitim, modül, ders ve kaynak kayıtlarını oluşturun.</span></div></div>
+    <div class="public-step"><div><b>Modül kaynaklarını ve videoyu hazırlayın.</b><br><span class="public-muted">Her modül için kaynak metnini indirin, bağlantıları kontrol edin ve NotebookLM video talimatını kullanın.</span></div></div>
+    <div class="public-step"><div><b>Çıktıları kontrol edip dışa aktarın.</b><br><span class="public-muted">PDF / metin paketlerini ve aktarım kontrol listesini hazırlayın. İçeriği uzman kontrolünden geçirin.</span></div></div>
+   </div>
+  </section>
+  <section class="public-section" id="hakkinda">
+   <h2>Hakkında</h2>
+   <div class="public-card"><p>Bu web sitesi bir öğrenci eğitim portalı veya uzaktan eğitim/LMS sistemi değildir. Eğitim materyallerinin hazırlanması, düzenlenmesi, kaynaklandırılması ve dışa aktarılması için tasarlanmış bir içerik üretim çalışma alanıdır. Eğitimler bu sitede öğrencilere yayımlanmaz; hazırlanan dosyalar ilgili kurumun sistemine yetkili kullanıcı tarafından manuel aktarılır.</p><p class="public-muted">Yapay zekâ tarafından üretilen metinler tek başına doğrulanmış kabul edilmez. Mevzuat, teknik ve uygulamalı içerikler yetkili uzmanlarca kontrol edilmelidir.</p></div>
+  </section>
+  <section class="public-section" id="sss">
+   <h2>Sık sorulan sorular</h2>
+   <div class="public-grid">
+    <article class="public-card"><h3>Site eğitimleri öğrencilere yayınlar mı?</h3><p>Hayır. Platform eğitim materyali üretir; öğrenci yönetimi veya ders yayınlama yapmaz.</p></article>
+    <article class="public-card"><h3>NotebookLM videoyu otomatik oluşturur mu?</h3><p>Hayır. Kaynak paketi ve prompt hazırlanır; video NotebookLM'de kullanıcı tarafından oluşturulur.</p></article>
+    <article class="public-card"><h3>MSB Akademi'ye otomatik yükleme var mı?</h3><p>Hayır. Dosyalar indirilir ve yetkili kullanıcı tarafından manuel yüklenir.</p></article>
+   </div>
+  </section>
+  <section class="public-section" aria-label="Reklam alanı">
+   <div class="public-ad">Reklam alanı · Üst içerik banner (reklam ağı onayı ve yayıncı kodu eklendiğinde etkinleştirilir)</div>
+  </section>
+  <section class="public-section" aria-label="İkinci reklam alanı"><div class="public-ad">Reklam alanı · İçerik arası</div></section>
+  <section class="public-section" id="giris">
+   <div class="public-card"><h2>Çalışma alanına erişin</h2><p>Ücretsiz hesap oluşturun veya mevcut hesabınızla giriş yapın. Üyelik onayı uygulanıyorsa yönetici onayından sonra üretim araçlarına erişebilirsiniz.</p><a class="public-cta" href="#giris" onclick="openPlatformAuth('signup');return false">Kayıt ol / Giriş yap</a></div>
+  </section>
+ </main>
+ <footer class="public-footer"><div class="public-wrap">Eğitim İçerik Üretim Platformu · Materyal üretim ve dışa aktarma çalışma alanı · <a href="#hakkinda">Hakkında</a> · <a href="#nasil-kullanilir">Nasıl Kullanılır?</a></div></footer>
+</div>
 <header>
  <div class="brand">Mobil uyumlu · GitHub Pages · Eğitim iş akışı</div>
  <h1>Eğitim İçerik Üretim Platformu</h1>

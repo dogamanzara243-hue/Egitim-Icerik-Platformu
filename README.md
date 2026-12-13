@@ -37,3 +37,11 @@ Mevcut içerik üretim ekranları korunmuştur. Üyelik/onay kapısı ve kurs-mo
 5. Modül Word belgesini veya PDF çıktısını alın. PDF, tarayıcının yazdırma penceresinden kaydedilir; Word çıktısı Word uyumlu `.doc` dosyasıdır, gerçek `.docx` değildir. Tüm eğitim için tek Word/PDF çıktısı da alınabilir. Video bağlantısını platforma kaydedin ve teknik içerikleri yetkili uzmana inceletin.
 
 NotebookLM video üretimi platformdan otomatik tetiklenmez. Yalnızca paylaşılmasına izin verilen, hassas olmayan içerikleri dış servislere aktarın. Bu platformdan MSB Akademi’ye otomatik yükleme veya eğitim yayımlama yapılmaz. Hazırlanan dosyalar indirilir ve yetkili kullanıcı tarafından MSB Akademi’ye manuel yüklenir.
+
+## Herkese açık tanıtım sayfası ve arama motoru görünürlüğü
+- Ziyaretçiler ana sayfayı, Nasıl Kullanılır, Özellikler, Hakkında ve SSS bölümlerini hesap açmadan görüntüleyebilir.
+- Eğitim üretim çalışma alanı Supabase hesabı gerektirir; yeni hesaplar mevcut güvenlik modeli kapsamında yönetici onayından sonra kullanıma açılır.
+- Eğitim kaynakları modül ekranında başlıklarıyla tıklanabilir bağlantı olarak gösterilir.
+- `robots.txt`, `sitemap.xml`, canonical URL, Open Graph açıklamaları ve WebApplication yapılandırılmış verisi eklidir.
+- Reklam alanları yer tutucudur. Gerçek reklam yayını için reklam ağı hesabı/onayı, yayıncı kimliği ve gerekli gizlilik/çerez bilgilendirmeleri ayrıca tamamlanmalıdır.
+- Google'da üst sıra garantisi yoktur. Site yayına alındıktan sonra Google Search Console'da mülk doğrulanmalı ve sitemap gönderilmelidir.
