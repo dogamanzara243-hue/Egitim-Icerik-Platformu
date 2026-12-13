@@ -9,7 +9,7 @@ var groups=[
 ];
 var labels={home:'Ana Ekran',educationWizard:'Yeni Eğitim Oluştur',setup:'Eğitim Bilgileri',master:'Tam Eğitim Promptu',modules:'Modüller',research:'Kaynak Kontrolü',documents:'Word / PDF',video:'Video / NotebookLM',aiWorkflow:'Yapay Zekâ İçerik Aktarımı',courseManagement:'Kurs Yönetimi',lessons:'Dersler',resources:'Kaynaklar',questions:'Sınav Soruları',announcements:'Duyurular',portal:'Portal Aktarımı',adminContentReview:'Yönetici İncelemesi',approvedImport:'Onaylı İçerik Aktarımı',archive:'İçerik Arşivi'};
 function setup(){
- var nav=document.querySelector('nav'),header=document.querySelector('header');
+ var nav=document.querySelector('.layout > nav'),header=document.querySelector('header');
  if(!nav||nav.dataset.grouped==='true')return;
  var buttons=Array.from(nav.querySelectorAll(':scope > button[data-page]'));
  if(!buttons.length)return;
