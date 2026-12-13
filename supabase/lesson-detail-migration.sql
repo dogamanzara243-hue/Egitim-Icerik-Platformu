@@ -1,4 +1,6 @@
 -- Ders bazında seviye, teknik derinlik ve video/eğitmen materyali alanları
+alter table public.courses
+  add column if not exists msb_academi_metadata jsonb not null default '{}'::jsonb;
 alter table public.lessons
   add column if not exists level text not null default '',
   add column if not exists technical_depth text not null default '',
