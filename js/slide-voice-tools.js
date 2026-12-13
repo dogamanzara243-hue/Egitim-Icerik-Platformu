@@ -26,12 +26,12 @@ function init(){
  '<div class="grid"><div><label>Hedef seslendirme süresi (dakika)</label><input id="svVoiceMinutes" type="number" min="1" max="240" value="10"></div><div><label>Anlatım hızı</label><select id="svVoiceRate"><option value="110">Yavaş · 110 kelime/dakika</option><option value="125" selected>Normal · 125 kelime/dakika</option><option value="140">Akıcı · 140 kelime/dakika</option><option value="155">Hızlı · 155 kelime/dakika</option></select></div><div><label>Anlatım tarzı</label><select id="svVoiceStyle"><option>Doğal eğitmen anlatımı</option><option>Akademik ve ciddi</option><option>Sade ve anlaşılır</option><option>Belgesel anlatımı</option></select></div></div>'+
  '<label>Seslendirme için ek talimat</label><textarea id="svVoiceNotes" placeholder="Örn. Teknik terimleri açıkla, slaytlar arasında akıcı geçişler kur."></textarea>'+
  '<button class="btn primary full" id="svBuildVoice">Slayt bazlı konuşma metni promptunu hazırla</button><label>Hazır seslendirme promptu</label><textarea id="svVoiceOutput" class="output" readonly placeholder="Seslendirme promptu burada hazırlanır..."></textarea><div class="rowbtn"><button class="btn soft" id="svCopyVoice">Promptu kopyala</button><button class="btn soft" id="svDownloadVoice">TXT indir</button></div><p class="hint" id="svVoiceStatus" aria-live="polite"></p></div>'+
- '<div class="notice">Bu ilk sürüm, slayt ve seslendirme metinlerini üretmek için yapay zekâ araçlarına verilecek promptları hazırlar. Henüz doğrudan PPTX dosyası, MP3/WAV ses dosyası veya MP4 video üretmez. Üretilen slayt içeriği ikinci aşamaya yapıştırılır; böylece konuşma metni gerçekten slayt sırasını takip eder. Teknik, askerî, arama-kurtarma ve tıbbi içerikler uzman kontrolünden geçirilmelidir.</div></section>');
+ '<div class="card"><span class="tag">Üretim aşaması · 3</span><h2>Slayt çıktısını PowerPoint'e dönüştür</h2><p class="hint">Yapay zekâ aracında hazırladığın slaytların tamamını buraya yapıştır. Sistem başlıkları ve slayt bölümlerini ayırarak düzenlenebilir bir .pptx dosyası oluşturur. Dosya tarayıcında hazırlanır; sunucuya veya başka bir hesaba gönderilmez.</p><label>Hazırlanan slayt içeriği</label><textarea id="svPptxSource" class="large" placeholder="Slayt 1 – Sunum başlığı&#10;Ekranda görünen metin: ...&#10;Eğitmen notu: ...&#10;&#10;Slayt 2 – ..."></textarea><div class="grid"><div><label>Sunum başlığı (isteğe bağlı)</label><input id="svPptxTitle" placeholder="Boş bırakılırsa eğitim ve ders adı kullanılır"></div><div><label>Kurumsal alt bilgi (isteğe bağlı)</label><input id="svPptxFooter" placeholder="Örn. Eğitim İçerik Merkezi"></div></div><button class="btn primary full" id="svMakePptx">PowerPoint (.pptx) oluştur ve indir</button><p class="hint" id="svPptxStatus" aria-live="polite"></p><p class="hint">Not: Slayt metni ve başlıkları dönüştürülür; yapay zekânın yazdığı görsel yönergeleri konuşmacı notlarına aktarılır. Gerçek fotoğraf/şema görselleri otomatik eklenmez. Oluşan dosyayı PowerPoint'te açıp düzenleyebilirsin.</p></div><div class="notice">Bu ilk sürüm, slayt ve seslendirme metinlerini üretmek için yapay zekâ araçlarına verilecek promptları hazırlar. Henüz doğrudan PPTX dosyası, MP3/WAV ses dosyası veya MP4 video üretmez. Üretilen slayt içeriği ikinci aşamaya yapıştırılır; böylece konuşma metni gerçekten slayt sırasını takip eder. Teknik, askerî, arama-kurtarma ve tıbbi içerikler uzman kontrolünden geçirilmelidir.</div></section>');
  nav.querySelectorAll('[data-slide-page]').forEach(function(b){b.addEventListener('click',function(){show(b)})});
  nav.querySelectorAll('[data-pw]').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('.layout > main .panel').forEach(function(p){p.classList.remove('active')});var p=el('productionWorkflow');if(p)p.classList.add('active');nav.querySelectorAll('[data-pw],[data-media-page],[data-slide-page]').forEach(function(x){x.classList.toggle('active',x===b)})})});
  el('svCourse').addEventListener('change',function(){loadModules(this.value)});
  el('svModule').addEventListener('change',function(){loadLessons(this.value)});
- el('svBuildSlides').onclick=buildSlides;el('svBuildVoice').onclick=buildVoice;
+ el('svBuildSlides').onclick=buildSlides;el('svBuildVoice').onclick=buildVoice;el('svMakePptx').onclick=makePptx;
  el('svCopySlides').onclick=function(){copy(el('svSlideOutput').value,'svSlideStatus')};
  el('svCopyVoice').onclick=function(){copy(el('svVoiceOutput').value,'svVoiceStatus')};
  el('svDownloadSlides').onclick=function(){if(el('svSlideOutput').value)download(slug(data.course&&data.course.title)+'-slayt-uretimi-promptu.txt',el('svSlideOutput').value)};
@@ -76,5 +76,42 @@ function buildVoice(){
  var prompt='GÖREV: Aşağıda verilen slaytları sırasıyla takip eden, her slaytla birebir eşleşen, doğrudan seslendirmeye uygun bir eğitmen konuşma metni hazırla.\n\nSLAYT KAYNAĞI (SIRAYI VE BAŞLIKLARI KORU):\n'+source+'\n\nSESLENDİRME AYARLARI:\n- Hedef toplam süre: '+minutes+' dakika.\n- Anlatım hızı: yaklaşık '+rate+' kelime/dakika.\n- Hedef uzunluk: yaklaşık '+words+' kelime.\n- Üslup: '+el('svVoiceStyle').value+'.\n- Ek talimat: '+(el('svVoiceNotes').value.trim()||'Ek talimat yok.')+'\n\nANLATIM KURALLARI:\n1. Her slayt için ayrı bir seslendirme bölümü üret ve slayt numarası/başlığını aynen koru. Slayt sırasını değiştirme, yeni slayt ekleme veya slayt atlama.\n2. Ekrandaki maddeleri kelimesi kelimesine okumak yerine anlamını açıklayan, doğal ve akıcı bir anlatı kur. Slaytta olmayan yeni olgusal bilgi ekleme.\n3. Her bölümün başında [SLAYT X GÖSTER] ve sonunda [SLAYT X BİTİŞ] işareti kullan. Gerekli yerlerde [KISA DURAKLAMA], [VURGU] ve [GÖRSELİ İŞARET ET] notlarını konuşma metninden ayrı belirt.\n4. Slaytlar arasında kısa, doğal geçiş cümleleri kur. Açılış ve kapanış dahil olsun.\n5. Teknik terimleri ilk kullanımda açıkla. Sayı, ölçü, standart, mevzuat ve prosedürleri yalnızca slayt kaynağının desteklediği biçimde aktar. Belirsizliği [DOĞRULANMALI] diye işaretle.\n6. Metin yapay sesle okunmaya uygun olsun: kısa/orta uzunlukta cümleler, doğru noktalama, kısaltmaların okunuşu ve telaffuzu zor terimler için parantez içinde okunuş önerisi.\n7. Slayt başına tahmini süre ve kelime sayısı, ayrıca toplam süre/kelime tahmini ver. Hedef süreye ulaşmak için tekrar veya kaynak dışı bilgi ekleme.\n\nÇIKTI:\nA) Slayt başına süre ve kelime planı\nB) Slayt 1'den son slayta kadar ayrı seslendirme metinleri\nC) Tek parça birleştirilmiş seslendirme metni\nD) Telaffuz sözlüğü ve seslendirme notları\nE) Süre kontrolü ve uzman/kaynak doğrulaması gereken noktalar\n\nSlayt kaynağındaki içerik yetersizse bunu açıkça söyle; boşlukları tahminle doldurma.';
  el('svVoiceOutput').value=prompt;say('svVoiceStatus','Slayt bazlı seslendirme promptu hazır. Hedef yaklaşık '+words+' kelime / '+minutes+' dakika.');
 }
+
+function parsePptxSlides(source){
+ var lines=String(source||'').replace(/\r/g,'').split('\n'),slides=[],current=null;
+ var heading=/^\s*(?:#{1,6}\s*)?(?:SLAYT|Slayt)\s*(\d+)\s*(?:[—–:-]\s*(.*))?\s*$/i;
+ lines.forEach(function(line){var m=line.match(heading);if(m){if(current)slides.push(current);current={number:Number(m[1]),title:(m[2]||'').replace(/^\[|\]$/g,'').trim(),body:[],notes:[]};return}
+ if(!current){if(line.trim()){current={number:slides.length+1,title:'',body:[],notes:[]};}else{return}}
+ var t=line.trim();if(!t)return;
+ if(/^[-*•]?\s*(?:eğitmen notu|konuşmacı notu|görsel\/?şema yönergesi|görsel önerisi|kaynak dayanağı|uzman kontrolü|kaynak\/uzman kontrolü|anlatıcı notu)\s*:/i.test(t)){current.notes.push(t.replace(/^[-*•]?\s*/,'').trim());return}
+ if(/^[-*•]?\s*(?:slayt\s*\d+|sunumun genel tasarım rehberi|kaynakça ve doğrulanması gereken hususlar)\b/i.test(t))return;
+ current.body.push(t.replace(/^[-*•]\s*/,''));});
+ if(current)slides.push(current);
+ return slides.filter(function(s){return s.title||s.body.length||s.notes.length});
+}
+async function makePptx(){
+ var source=el('svPptxSource').value.trim();if(!source){say('svPptxStatus','Önce yapay zekâ aracında oluşturduğun slayt çıktısını yapıştır.');return}
+ if(typeof window.pptxgen!=='function'){say('svPptxStatus','PowerPoint kitaplığı yüklenemedi. İnternet bağlantısını kontrol edip sayfayı yenile.');return}
+ var slides=parsePptxSlides(source);if(!slides.length){say('svPptxStatus','Slayt başlıkları algılanamadı. Her slaytı “Slayt 1 – Başlık” biçiminde ayırıp tekrar dene.');return}
+ if(slides.length>60){say('svPptxStatus','En fazla 60 slayt tek dosyada oluşturulabilir.');return}
+ var pptx=new window.pptxgen();pptx.layout='LAYOUT_WIDE';pptx.author='Eğitim İçerik Üretim Platformu';pptx.subject='Eğitim sunumu';pptx.lang='tr-TR';pptx.theme={headFontFace:'Aptos Display',bodyFontFace:'Aptos',lang:'tr-TR'};
+ var chosen=selected(),baseTitle=el('svPptxTitle').value.trim()||(chosen.course&&chosen.course.title?chosen.course.title+' – ':'')+(chosen.lesson&&chosen.lesson.title?chosen.lesson.title:'Eğitim Sunumu');
+ var footer=el('svPptxFooter').value.trim()||'Eğitim İçerik Merkezi';
+ slides.forEach(function(item,i){var s=pptx.addSlide();s.background={color:'F4F7FA'};s.addShape(pptx.ShapeType.rect,{x:0,y:0,w:13.333,h:0.18,line:{color:'1769AA',transparency:100},fill:{color:'1769AA'}});
+ var title=item.title||('Bölüm '+(i+1));if(i===0&&!item.title)title=baseTitle;
+ s.addText(title,{x:0.65,y:0.55,w:12.0,h:0.85,fontFace:'Aptos Display',fontSize:27,bold:true,color:'10243A',margin:0.02,fit:'shrink'});
+ var body=item.body.filter(Boolean);if(!body.length)body=['Bu slayt için ekranda gösterilecek metin girilmemiştir.'];
+ var txt=body.map(function(x){return '•  '+x}).join('\n');
+ s.addText(txt,{x:0.9,y:1.7,w:11.55,h:4.95,fontFace:'Aptos',fontSize:19,color:'263849',fit:'shrink',valign:'mid',paraSpaceAfterPt:12,margin:0.12});
+ s.addShape(pptx.ShapeType.line,{x:0.65,y:7.08,w:12.0,h:0,line:{color:'D7E1E9',width:1}});
+ s.addText(footer,{x:0.68,y:7.12,w:10.5,h:0.2,fontFace:'Aptos',fontSize:8,color:'667788',margin:0});
+ s.addText((i+1)+' / '+slides.length,{x:11.65,y:7.1,w:0.95,h:0.22,fontFace:'Aptos',fontSize:9,color:'667788',align:'right',margin:0});
+ if(item.notes.length&&typeof s.addNotes==='function')s.addNotes(item.notes.join('\n'));
+ });
+ var filename=slug(baseTitle)+'-sunum.pptx';say('svPptxStatus',slides.length+' slayt hazırlandı; PowerPoint dosyası oluşturuluyor…');
+ try{await pptx.writeFile({fileName:filename});say('svPptxStatus','Tamamlandı: '+slides.length+' slayt içeren '+filename+' indirildi. Dosyayı PowerPoint'te açıp düzenleyebilirsin.');}
+ catch(e){say('svPptxStatus','PPTX oluşturulamadı: '+(e&&e.message?e.message:'Bilinmeyen hata'));}
+}
+
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
