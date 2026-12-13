@@ -12,7 +12,7 @@ var store={mp:{courses:[],modules:[],lessons:[],selectedCourse:null},vp:{courses
 function init(){
  var nav=document.querySelector('.layout > nav'),main=document.querySelector('.layout > main');
  if(!nav||!main||!el('productionWorkflow')||el('mediaPromptTools'))return;
- nav.insertAdjacentHTML('beforeend','<div class="nav-group"><details open><summary>04 · Ek içerik üretimi</summary><button type="button" data-media-page="speech">🎙️ <span>Konuşma Metni Üretimi</span></button><button type="button" data-media-page="visual">🖼️ <span>Video Görsel Promptları</span></button></details></div>');
+ var mediaNav=el('mediaProductionNav');if(mediaNav){mediaNav.insertAdjacentHTML('beforeend','<button type="button" data-media-page="speech">🎙️ <span>Konuşma metni promptu</span></button><button type="button" data-media-page="visual">🖼️ <span>Video görsel promptları</span></button>')}else{nav.insertAdjacentHTML('beforeend','<div class="nav-group"><details id="mediaProductionNav" open><summary>04 · Slayt, konuşma ve görsel üretimi</summary><button type="button" data-media-page="speech">🎙️ <span>Konuşma metni promptu</span></button><button type="button" data-media-page="visual">🖼️ <span>Video görsel promptları</span></button></details></div>')}
  main.insertAdjacentHTML('beforeend',
  '<section class="panel" id="mediaPromptTools">'+
  '<div class="card"><span class="tag">Ek içerik üretimi · 1</span><h2>Konuşma Metni Üretimi</h2><p class="hint">Mevcut eğitim, modül ve ders bilgilerini kullanarak hedef süreye uygun seslendirme / eğitmen anlatımı promptu hazırla. Buradaki süre ayarları yalnızca prompt hedefidir; kayıtlı eğitim süresini değiştirmez.</p>'+
