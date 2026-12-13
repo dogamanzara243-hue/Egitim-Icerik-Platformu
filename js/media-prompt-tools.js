@@ -39,7 +39,7 @@ function init(){
 }
 function showPanel(which,button){
  var nav=document.querySelector('.layout > nav');document.querySelectorAll('.layout > main .panel').forEach(function(p){p.classList.remove('active')});
- el('mediaPromptTools').classList.add('active');if(nav){nav.querySelectorAll('[data-pw],[data-media-page]').forEach(function(b){b.classList.toggle('active',b===button)})}
+ el('mediaPromptTools').classList.add('active');if(nav){nav.querySelectorAll('[data-pw],[data-media-page],[data-slide-page]').forEach(function(b){b.classList.toggle('active',b===button)})}
  if(!store.mp.courses.length)loadCourses('mp');if(!store.vp.courses.length)loadCourses('vp');
  if(which==='speech')el('mpCourse').focus();else el('vpCourse').focus();
 }
