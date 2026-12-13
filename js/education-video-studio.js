@@ -23,7 +23,7 @@ function init(){
  '<div class="card"><span class="tag">Aşama 2 · Konuşma metni</span><h2>Seslendirme metnini hazırla</h2><p class="hint">Dersin içeriğine göre seslendirme metni oluşturmak için prompt hazırlayabilir veya kendi metnini doğrudan yazıp/yapıştırabilirsin. Hazırladığın metni TXT olarak indirebilirsin.</p>'+
  '<div class="grid"><div><label>Hedef seslendirme süresi (dakika)</label><input id="evMinutes" type="number" min="1" max="180" value="5"></div><div><label>Anlatım tarzı</label><select id="evNarrationStyle"><option>Doğal, akıcı ve öğretici</option><option>Resmî ve kurumsal</option><option>Sakin, açıklayıcı ve anlaşılır</option><option>Teknik, ciddi ve ayrıntılı</option></select></div></div>'+
  '<button class="btn primary full" id="evMakeScriptPrompt">Konuşma metni hazırlama promptunu oluştur</button><label>Metin hazırlama promptu</label><textarea id="evScriptPrompt" class="output" placeholder="Konuşma metni hazırlama promptu burada..."></textarea><div class="rowbtn"><button class="btn soft" id="evCopyScriptPrompt">Promptu kopyala</button><button class="btn soft" id="evDownloadScriptPrompt">Promptu TXT indir</button></div>'+
- '<label>Seslendirmede okunacak nihai konuşma metni</label><textarea id="evScriptText" class="large" placeholder="Yapay zekâda hazırladığın veya kendi yazdığın konuşma metnini buraya yapıştır..."></textarea><div class="rowbtn"><button class="btn soft" id="evDownloadScript">Konuşma metnini TXT indir</button></div><p class="hint" id="evScriptStatus"></p></div>'+
+ '<label>Seslendirmede okunacak nihai konuşma metni</label><textarea id="evScriptText" class="large" placeholder="Yapay zekâda hazırladığın veya kendi yazdığın konuşma metnini buraya yapıştır..."></textarea><div class="rowbtn"><button class="btn soft" id="evDownloadScript">Konuşma metnini TXT indir</button></div><div class="grid"><div><label>Yapay ses</label><select id="evTtsVoice"><option value="coral">Coral · Türkçe için doğal</option><option value="alloy">Alloy · Dengeli</option><option value="sage">Sage · Sakin</option><option value="marin">Marin · Akıcı</option><option value="cedar">Cedar · Tok</option><option value="verse">Verse · Anlatıcı</option></select></div><div><label>Konuşma hızı</label><select id="evTtsSpeed"><option value="0.85">Yavaş</option><option value="1" selected>Normal</option><option value="1.1">Akıcı</option></select></div></div><button class="btn primary full" id="evGenerateAudio">Yapay zekâ ile MP3 seslendir</button><p class="hint" id="evTtsStatus">MP3 üretimi için Supabase Edge Function ve OPENAI_API_KEY kurulumu gerekir.</p><audio id="evTtsPreview" controls style="display:none;width:100%"></audio><div class="rowbtn" id="evTtsDownloadRow" style="display:none"><a class="btn soft" id="evTtsDownload" download="egitim-seslendirme.mp3">MP3 dosyasını indir</a></div><p class="hint" id="evScriptStatus"></p></div>'+
  '<div class="card"><span class="tag">Aşama 3 · Dosyaları yükle ve sırala</span><h2>Görselleri ve ses dosyasını ekle</h2><p class="hint">Görselleri toplu seçebilirsin. Yükleme sırasına göre listelenir; yukarı/aşağı düğmeleriyle sıralamayı değiştir. Her sahnenin ekranda kalma süresini ayarlayabilirsin.</p>'+
  '<label>Görseller (PNG, JPG, WEBP)</label><input id="evImages" type="file" accept="image/png,image/jpeg,image/webp" multiple><div id="evSceneList" class="ev-scene-list"><p class="hint">Henüz görsel eklenmedi.</p></div>'+
  '<label>Seslendirme dosyası (MP3, WAV, M4A veya tarayıcının desteklediği ses formatı)</label><input id="evAudio" type="file" accept="audio/*"><p class="hint" id="evAudioStatus">Henüz ses dosyası seçilmedi.</p>'+
@@ -36,7 +36,7 @@ function init(){
  el('evModule').addEventListener('change',function(){loadLessons(this.value)});
  el('evMakePrompts').onclick=makePrompts;el('evCopyPrompts').onclick=function(){copy('evPromptOut','evPromptStatus')};el('evDownloadPrompts').onclick=function(){download('egitim-gorsel-promptlari.txt',el('evPromptOut').value)};
  el('evMakeScriptPrompt').onclick=makeScriptPrompt;el('evCopyScriptPrompt').onclick=function(){copy('evScriptPrompt','evScriptStatus')};el('evDownloadScriptPrompt').onclick=function(){download('konusma-metni-hazirlama-promptu.txt',el('evScriptPrompt').value)};
- el('evDownloadScript').onclick=function(){if(!el('evScriptText').value.trim())return say('evScriptStatus','Önce konuşma metnini gir.');download('egitim-seslendirme-metni.txt',el('evScriptText').value)};
+ el('evDownloadScript').onclick=function(){if(!el('evScriptText').value.trim())return say('evScriptStatus','Önce konuşma metnini gir.');download('egitim-seslendirme-metni.txt',el('evScriptText').value)};el('evGenerateAudio').onclick=generateAudio;
  el('evImages').addEventListener('change',addImages);el('evAudio').addEventListener('change',addAudio);el('evRender').onclick=renderVideo;
  loadCourses();
 }
@@ -78,30 +78,51 @@ async function makeScriptPrompt(){
 }
 function copy(id,status){var t=el(id).value;if(!t)return say(status,'Önce metin oluştur.');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){say(status,'Panoya kopyalandı.')}).catch(function(){el(id).select();say(status,'Metni seçip kopyalayabilirsin.')});else{el(id).select();try{document.execCommand('copy');say(status,'Panoya kopyalandı.')}catch(e){say(status,'Metni seçip kopyalayabilirsin.')}}}
 function addImages(e){
- Array.from(e.target.files||[]).forEach(function(file){if(!/^image\/(png|jpeg|webp)$/.test(file.type))return;var url=URL.createObjectURL(file),img=new Image();img.onload=function(){scenes.push({file:file,url:url,img:img,duration:5});renderSceneList()};img.onerror=function(){URL.revokeObjectURL(url)};img.src=url});
+ Array.from(e.target.files||[]).forEach(function(file){if(!/^image\/(png|jpeg|webp)$/.test(file.type))return;var url=URL.createObjectURL(file),img=new Image();img.onload=function(){scenes.push({file:file,url:url,img:img,duration:5,caption:''});renderSceneList()};img.onerror=function(){URL.revokeObjectURL(url)};img.src=url});
  e.target.value='';
 }
 function renderSceneList(){
  var box=el('evSceneList');if(!scenes.length){box.innerHTML='<p class="hint">Henüz görsel eklenmedi.</p>';return}
- box.innerHTML=scenes.map(function(s,i){return '<div class="ev-scene"><img src="'+s.url+'" alt="Sahne '+(i+1)+'"><div class="ev-scene-info"><b>Görsel '+(i+1)+'</b><span class="hint">'+esc(s.file.name)+'</span><label>Süre (saniye)<input type="number" min="1" max="120" value="'+s.duration+'" data-duration="'+i+'"></label><div class="rowbtn"><button type="button" class="btn soft" data-up="'+i+'" '+(i===0?'disabled':'')+'>↑</button><button type="button" class="btn soft" data-down="'+i+'" '+(i===scenes.length-1?'disabled':'')+'>↓</button><button type="button" class="btn danger" data-remove="'+i+'">Sil</button></div></div></div>'}).join('');
+ box.innerHTML=scenes.map(function(s,i){return '<div class="ev-scene"><img src="'+s.url+'" alt="Sahne '+(i+1)+'"><div class="ev-scene-info"><b>Görsel '+(i+1)+'</b><span class="hint">'+esc(s.file.name)+'</span><label>Süre (saniye)<input type="number" min="1" max="120" value="'+s.duration+'" data-duration="'+i+'"></label><label>Sahne altyazısı (isteğe bağlı)<textarea rows="2" maxlength="180" data-caption="'+i+'" placeholder="Bu sahnede ekranda görünecek kısa açıklama">'+esc(s.caption||'')+'</textarea></label><div class="rowbtn"><button type="button" class="btn soft" data-up="'+i+'" '+(i===0?'disabled':'')+'>↑</button><button type="button" class="btn soft" data-down="'+i+'" '+(i===scenes.length-1?'disabled':'')+'>↓</button><button type="button" class="btn danger" data-remove="'+i+'">Sil</button></div></div></div>'}).join('');
  box.querySelectorAll('[data-up]').forEach(function(b){b.onclick=function(){var i=+b.dataset.up;if(i>0){var t=scenes[i-1];scenes[i-1]=scenes[i];scenes[i]=t;renderSceneList()}}});
  box.querySelectorAll('[data-down]').forEach(function(b){b.onclick=function(){var i=+b.dataset.down;if(i<scenes.length-1){var t=scenes[i+1];scenes[i+1]=scenes[i];scenes[i]=t;renderSceneList()}}});
  box.querySelectorAll('[data-remove]').forEach(function(b){b.onclick=function(){var s=scenes.splice(+b.dataset.remove,1)[0];URL.revokeObjectURL(s.url);renderSceneList()}});
- box.querySelectorAll('[data-duration]').forEach(function(inp){inp.onchange=function(){scenes[+inp.dataset.duration].duration=Math.max(1,Math.min(120,Number(inp.value)||5));inp.value=scenes[+inp.dataset.duration].duration}});
+ box.querySelectorAll('[data-duration]').forEach(function(inp){inp.onchange=function(){scenes[+inp.dataset.duration].duration=Math.max(1,Math.min(120,Number(inp.value)||5));inp.value=scenes[+inp.dataset.duration].duration}});\n box.querySelectorAll('[data-caption]').forEach(function(inp){inp.oninput=function(){scenes[+inp.dataset.caption].caption=inp.value}});
 }
 function addAudio(e){
  var f=e.target.files&&e.target.files[0];if(!f)return;if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=URL.createObjectURL(f);
  var a=new Audio();a.preload='metadata';a.onloadedmetadata=function(){say('evAudioStatus',f.name+' · '+Math.round(a.duration)+' saniye · ses dosyası hazır.');a.src='';};a.onerror=function(){say('evAudioStatus','Ses dosyası okunamadı veya tarayıcı formatı desteklemiyor.')};a.src=audioUrl;
 }
-function drawCover(ctx,img,w,h,alpha){var scale=Math.max(w/img.width,h/img.height),sw=w/scale,sh=h/scale,sx=(img.width-sw)/2,sy=(img.height-sh)/2;ctx.save();ctx.globalAlpha=alpha==null?1:alpha;ctx.drawImage(img,sx,sy,sw,sh,0,0,w,h);ctx.restore()}
+function drawCover(ctx,img,w,h,alpha){var scale=Math.max(w/img.width,h/img.height),sw=w/scale,sh=h/scale,sx=(img.width-sw)/2,sy=(img.height-sh)/2;ctx.save();ctx.globalAlpha=alpha==null?1:alpha;ctx.drawImage(img,sx,sy,sw,sh,0,0,w,h);ctx.restore()}\nfunction drawCaption(ctx,text,w,h){if(!text)return;var maxWidth=w*.84,lineHeight=Math.round(h*.045),fontSize=Math.max(22,Math.round(h*.034)),words=String(text).split(/\s+/),lines=[],line='';ctx.save();ctx.font='600 '+fontSize+'px Arial';words.forEach(function(word){var test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test});if(line)lines.push(line);lines=lines.slice(0,3);var boxH=lines.length*lineHeight+fontSize,y=h-Math.round(h*.06)-boxH;ctx.fillStyle='rgba(0,0,0,.68)';ctx.fillRect(w*.06,y-fontSize*.45,w*.88,boxH+fontSize*.8);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='top';lines.forEach(function(t,i){ctx.fillText(t,w/2,y+i*lineHeight,maxWidth)});ctx.restore()}
+async function generateAudio(){
+ var textValue=el('evScriptText').value.trim(),d=db();
+ if(!textValue)return say('evTtsStatus','Önce seslendirilecek konuşma metnini gir.');
+ if(!d)return say('evTtsStatus','Önce platform hesabınla giriş yap ve Supabase bağlantısını kontrol et.');
+ if(textValue.length>12000)return say('evTtsStatus','Tek seferde en fazla 12.000 karakter seslendirilebilir. Metni bölümlere ayır.');
+ var btn=el('evGenerateAudio');btn.disabled=true;say('evTtsStatus','Yapay ses oluşturuluyor. Metnin uzunluğuna göre biraz sürebilir.');
+ try{
+  var result=await d.functions.invoke('generate-speech',{body:{text:textValue,voice:el('evTtsVoice').value,speed:Number(el('evTtsSpeed').value)||1},responseType:'blob'});
+  if(result.error)throw result.error;
+  var blob=result.data instanceof Blob?result.data:new Blob([result.data],{type:'audio/mpeg'});
+  if(!blob.size)throw new Error('Ses servisi boş dosya döndürdü.');
+  if(audioUrl)URL.revokeObjectURL(audioUrl);
+  audioUrl=URL.createObjectURL(blob);
+  var preview=el('evTtsPreview');preview.src=audioUrl;preview.style.display='block';
+  el('evTtsDownload').href=audioUrl;el('evTtsDownloadRow').style.display='flex';
+  say('evTtsStatus','MP3 hazır · '+(blob.size/1024).toFixed(0)+' KB. Bu ses video oluşturma aşamasında otomatik kullanılacak.');
+  say('evAudioStatus','Yapay zekâ ile oluşturulan MP3 hazır; video üretiminde kullanılacak.');
+ }catch(err){say('evTtsStatus','MP3 oluşturulamadı: '+(err&&err.message||'Bilinmeyen hata')+'. Supabase Edge Function dağıtımını ve OPENAI_API_KEY ayarını kontrol et.')}
+ finally{btn.disabled=false}
+}
 function renderVideo(){
  if(!scenes.length)return say('evRenderStatus','Önce en az bir görsel yükle.');
  if(!audioUrl)return say('evRenderStatus','Önce seslendirme dosyası yükle.');
  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)return say('evRenderStatus','Bu tarayıcı video kaydını desteklemiyor. Güncel Chrome veya Edge deneyin.');
  var parts=el('evResolution').value.split('x').map(Number),w=parts[0],h=parts[1],canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;var ctx=canvas.getContext('2d');
- var audio=new Audio();audio.src=audioUrl;audio.preload='auto';audio.crossOrigin='anonymous';
- audio.onloadedmetadata=function(){startRecording(audio,canvas,ctx,w,h)};
+ var audio=new Audio();audio.src=audioUrl;audio.preload='auto';
+ audio.dataset.started='';audio.onloadedmetadata=function(){if(audio.dataset.started)return;audio.dataset.started='1';startRecording(audio,canvas,ctx,w,h)};
  audio.onerror=function(){say('evRenderStatus','Ses dosyası açılamadı. MP3 veya WAV deneyin.')};
+ audio.oncanplay=function(){if(!audio.dataset.started){audio.dataset.started='1';startRecording(audio,canvas,ctx,w,h)}};
  say('evRenderStatus','Ses dosyası hazırlanıyor...');audio.load();
 }
 async function startRecording(audio,canvas,ctx,w,h){
@@ -125,7 +146,7 @@ async function startRecording(audio,canvas,ctx,w,h){
  if(index>=scenes.length)index=scenes.length-1;
  var local=elapsed-offset,fade=el('evTransition').value==='fade'?Math.min(650,durations[index]/4):0,alpha=1;
  if(fade&&local<fade)alpha=local/fade;else if(fade&&durations[index]-local<fade)alpha=Math.max(0,(durations[index]-local)/fade);
- ctx.fillStyle='#101820';ctx.fillRect(0,0,w,h);drawCover(ctx,scenes[index].img,w,h,alpha);
+ ctx.fillStyle='#101820';ctx.fillRect(0,0,w,h);drawCover(ctx,scenes[index].img,w,h,alpha);drawCaption(ctx,scenes[index].caption,w,h);
  if(elapsed<runMs){say('evRenderStatus','Video oluşturuluyor: %'+Math.min(99,Math.floor(elapsed/runMs*100))+' · '+(index+1)+'/'+scenes.length+' görsel');requestAnimationFrame(frame)}
  else{try{audio.pause()}catch(e){};recorder.stop()}
  }
