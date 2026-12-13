@@ -8,7 +8,8 @@ alter table public.lessons
   add column if not exists narration_script text not null default '',
   add column if not exists storyboard jsonb not null default '[]'::jsonb,
   add column if not exists key_terms jsonb not null default '[]'::jsonb,
-  add column if not exists assessment_questions jsonb not null default '[]'::jsonb;
+  add column if not exists assessment_questions jsonb not null default '[]'::jsonb,
+  add column if not exists source_gaps jsonb not null default '[]'::jsonb;
 
 comment on column public.lessons.level is 'Ders seviyesi: Temel, Orta, İleri veya Uzman';
 comment on column public.lessons.technical_depth is 'Dersin teknik ayrıntı düzeyi';
