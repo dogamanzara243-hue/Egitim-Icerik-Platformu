@@ -221,6 +221,7 @@ body.sidebar-collapsed .sidebar-top button:after{content:'›';font-size:20px}
  <button data-page="video" onclick="go('video',this)">🎬 <span>Video / NotebookLM</span></button>
  <button data-page="portal" onclick="go('portal',this)">📦 <span>MSB Akademi Aktarım Paketi</span></button>
  <button data-page="archive" onclick="go('archive',this)">🗃️ <span>İçerik Arşivi</span></button>
+ <button data-page="aboutAds" onclick="go('aboutAds',this)">ℹ️ <span>Hakkında / Reklam</span></button>
 </nav>
 <main>
 <section class="panel active" id="home">
@@ -250,6 +251,40 @@ body.sidebar-collapsed .sidebar-top button:after{content:'›';font-size:20px}
  <p class="hint">Yapay zekâ içeriği otomatik üretmez; platform güvenli biçimde üretim talimatı hazırlar. İçerikler insan kontrolünden geçmeden yayımlanmaz.</p>
 </section>
 
+
+<section class="panel" id="aboutAds">
+ <div class="card">
+  <span class="tag">Platform bilgisi</span>
+  <h2 style="margin-top:10px">Hakkında</h2>
+  <p>Bu platform, eğitim materyallerinin hazırlanması, düzenlenmesi, kaynaklandırılması ve dışa aktarılması için tasarlanmış bir içerik üretim çalışma alanıdır. Öğrenci girişi, çevrim içi ders yayınlama veya sınav yönetimi amacı taşımaz.</p>
+  <p>Eğitim başlığı ve hedef kitleye göre içerik üretim talimatları hazırlanabilir; modül ve ders metinleri, kaynak bağlantıları, NotebookLM video hazırlık paketleri ile PDF ve belge çıktıları düzenlenebilir. Hazırlanan materyaller ilgili kurumun sistemine yetkili kullanıcı tarafından manuel aktarılır.</p>
+  <div class="notice">Yapay zekâ tarafından üretilen içerikler doğrulanmış resmî talimat veya sertifika yerine geçmez. Özellikle mevzuat, teknik ve uygulamalı eğitim içerikleri yetkili uzmanlarca kontrol edilmelidir. Hassas, kişisel veya kurum dışına çıkarılması uygun olmayan bilgileri harici yapay zekâ hizmetlerine yüklemeyin.</div>
+ </div>
+ <div class="card">
+  <h2>Nasıl kullanılır?</h2>
+  <ol>
+   <li>Yeni eğitim oluştur bölümünde eğitim adı, hedef kitle ve süre bilgilerini girin.</li>
+   <li>Üretim talimatını kullanarak eğitim müfredatı ve ders içeriklerini hazırlatın.</li>
+   <li>Oluşan JSON dosyasını platforma aktarın; modül, ders ve kaynakları kontrol edin.</li>
+   <li>NotebookLM için kaynak paketini hazırlayın; video üretimini ilgili araçta kendiniz gerçekleştirin.</li>
+   <li>PDF / belge çıktılarını ve aktarım kontrol listesini hazırlayıp uzman incelemesinden geçirin.</li>
+   <li>Son materyalleri yetkili olduğunuz kurumsal eğitim sistemine manuel yükleyin.</li>
+  </ol>
+  <p class="hint">NotebookLM video üretimi ve MSB Akademi'ye yükleme bu platform içinde otomatik yapılmaz.</p>
+ </div>
+ <div class="card">
+  <h2>Reklam alanları</h2>
+  <p>Bu alanlar ileride onaylı bir reklam ağına bağlanabilecek yer tutuculardır. Şu anda aktif reklam gösterimi veya reklam geliri bulunmamaktadır.</p>
+  <div class="public-ad" style="margin:12px 0">Reklam alanı · Üst banner</div>
+  <div class="public-ad" style="margin:12px 0">Reklam alanı · İçerik arası</div>
+  <p class="hint">Gerçek reklamların yayınlanması için reklam ağı hesabı ve onayı, yayıncı kodu, gizlilik / çerez bilgilendirmeleri ve ilgili mevzuata uygunluk gerekir. Reklam kodu veya yayıncı kimliği henüz tanımlanmamıştır.</p>
+ </div>
+ <div class="card">
+  <h2>İletişim ve geri bildirim</h2>
+  <p>Platformla ilgili hata, öneri veya içerik düzeltme taleplerinizi platform yöneticisine iletin.</p>
+  <p><a href="https://dogamanzara243-hue.github.io/Egitim-Icerik-Platformu/" target="_blank" rel="noopener noreferrer">Herkese açık tanıtım sayfasını görüntüle</a></p>
+ </div>
+</section>
 
 <section class="panel" id="master">
  <div class="card"><span class="tag">İlk sürümdeki ana özellik geri eklendi</span><h2 style="margin-top:10px">Tam eğitim metni ve içerik üretim talimatı</h2>
