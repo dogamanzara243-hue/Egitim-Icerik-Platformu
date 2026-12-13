@@ -17,7 +17,7 @@ function setup(){
  nav.innerHTML='<div class="sidebar-top"><span class="sidebar-brand">MENÜ</span><button type="button" id="sidebarCollapse" aria-label="Menüyü daralt" title="Menüyü daralt">‹</button></div>';
  var home=byPage.home;if(home){home.classList.add('sidebar-home');nav.appendChild(home)}
  groups.forEach(function(g,i){
-  var section=document.createElement('details');section.className='nav-group';section.open=i===0;
+  var section=document.createElement('details');section.className='nav-group';section.open=false;
   var summary=document.createElement('summary');summary.textContent=g.title;section.appendChild(summary);
   g.pages.forEach(function(id){if(byPage[id]){var b=byPage[id];b.classList.add('sidebar-link');b.querySelector('span')&&(b.querySelector('span').textContent=labels[id]||b.querySelector('span').textContent);section.appendChild(b);delete byPage[id]}});
   if(section.querySelector('button'))nav.appendChild(section);
