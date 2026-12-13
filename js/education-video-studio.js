@@ -78,22 +78,22 @@ async function makeScriptPrompt(){
 }
 function copy(id,status){var t=el(id).value;if(!t)return say(status,'Önce metin oluştur.');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){say(status,'Panoya kopyalandı.')}).catch(function(){el(id).select();say(status,'Metni seçip kopyalayabilirsin.')});else{el(id).select();try{document.execCommand('copy');say(status,'Panoya kopyalandı.')}catch(e){say(status,'Metni seçip kopyalayabilirsin.')}}}
 function addImages(e){
- Array.from(e.target.files||[]).forEach(function(file){if(!/^image\/(png|jpeg|webp)$/.test(file.type))return;var url=URL.createObjectURL(file),img=new Image();img.onload=function(){scenes.push({file:file,url:url,img:img,duration:5});renderSceneList()};img.onerror=function(){URL.revokeObjectURL(url)};img.src=url});
+ Array.from(e.target.files||[]).forEach(function(file){if(!/^image\/(png|jpeg|webp)$/.test(file.type))return;var url=URL.createObjectURL(file),img=new Image();img.onload=function(){scenes.push({file:file,url:url,img:img,duration:5,caption:''});renderSceneList()};img.onerror=function(){URL.revokeObjectURL(url)};img.src=url});
  e.target.value='';
 }
 function renderSceneList(){
  var box=el('evSceneList');if(!scenes.length){box.innerHTML='<p class="hint">Henüz görsel eklenmedi.</p>';return}
- box.innerHTML=scenes.map(function(s,i){return '<div class="ev-scene"><img src="'+s.url+'" alt="Sahne '+(i+1)+'"><div class="ev-scene-info"><b>Görsel '+(i+1)+'</b><span class="hint">'+esc(s.file.name)+'</span><label>Süre (saniye)<input type="number" min="1" max="120" value="'+s.duration+'" data-duration="'+i+'"></label><div class="rowbtn"><button type="button" class="btn soft" data-up="'+i+'" '+(i===0?'disabled':'')+'>↑</button><button type="button" class="btn soft" data-down="'+i+'" '+(i===scenes.length-1?'disabled':'')+'>↓</button><button type="button" class="btn danger" data-remove="'+i+'">Sil</button></div></div></div>'}).join('');
+ box.innerHTML=scenes.map(function(s,i){return '<div class="ev-scene"><img src="'+s.url+'" alt="Sahne '+(i+1)+'"><div class="ev-scene-info"><b>Görsel '+(i+1)+'</b><span class="hint">'+esc(s.file.name)+'</span><label>Süre (saniye)<input type="number" min="1" max="120" value="'+s.duration+'" data-duration="'+i+'"></label><label>Sahne altyazısı (isteğe bağlı)<textarea rows="2" maxlength="180" data-caption="'+i+'" placeholder="Bu sahnede ekranda görünecek kısa açıklama">'+esc(s.caption||'')+'</textarea></label><div class="rowbtn"><button type="button" class="btn soft" data-up="'+i+'" '+(i===0?'disabled':'')+'>↑</button><button type="button" class="btn soft" data-down="'+i+'" '+(i===scenes.length-1?'disabled':'')+'>↓</button><button type="button" class="btn danger" data-remove="'+i+'">Sil</button></div></div></div>'}).join('');
  box.querySelectorAll('[data-up]').forEach(function(b){b.onclick=function(){var i=+b.dataset.up;if(i>0){var t=scenes[i-1];scenes[i-1]=scenes[i];scenes[i]=t;renderSceneList()}}});
  box.querySelectorAll('[data-down]').forEach(function(b){b.onclick=function(){var i=+b.dataset.down;if(i<scenes.length-1){var t=scenes[i+1];scenes[i+1]=scenes[i];scenes[i]=t;renderSceneList()}}});
  box.querySelectorAll('[data-remove]').forEach(function(b){b.onclick=function(){var s=scenes.splice(+b.dataset.remove,1)[0];URL.revokeObjectURL(s.url);renderSceneList()}});
- box.querySelectorAll('[data-duration]').forEach(function(inp){inp.onchange=function(){scenes[+inp.dataset.duration].duration=Math.max(1,Math.min(120,Number(inp.value)||5));inp.value=scenes[+inp.dataset.duration].duration}});
+ box.querySelectorAll('[data-duration]').forEach(function(inp){inp.onchange=function(){scenes[+inp.dataset.duration].duration=Math.max(1,Math.min(120,Number(inp.value)||5));inp.value=scenes[+inp.dataset.duration].duration}});\n box.querySelectorAll('[data-caption]').forEach(function(inp){inp.oninput=function(){scenes[+inp.dataset.caption].caption=inp.value}});
 }
 function addAudio(e){
  var f=e.target.files&&e.target.files[0];if(!f)return;if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=URL.createObjectURL(f);
  var a=new Audio();a.preload='metadata';a.onloadedmetadata=function(){say('evAudioStatus',f.name+' · '+Math.round(a.duration)+' saniye · ses dosyası hazır.');a.src='';};a.onerror=function(){say('evAudioStatus','Ses dosyası okunamadı veya tarayıcı formatı desteklemiyor.')};a.src=audioUrl;
 }
-function drawCover(ctx,img,w,h,alpha){var scale=Math.max(w/img.width,h/img.height),sw=w/scale,sh=h/scale,sx=(img.width-sw)/2,sy=(img.height-sh)/2;ctx.save();ctx.globalAlpha=alpha==null?1:alpha;ctx.drawImage(img,sx,sy,sw,sh,0,0,w,h);ctx.restore()}
+function drawCover(ctx,img,w,h,alpha){var scale=Math.max(w/img.width,h/img.height),sw=w/scale,sh=h/scale,sx=(img.width-sw)/2,sy=(img.height-sh)/2;ctx.save();ctx.globalAlpha=alpha==null?1:alpha;ctx.drawImage(img,sx,sy,sw,sh,0,0,w,h);ctx.restore()}\nfunction drawCaption(ctx,text,w,h){if(!text)return;var maxWidth=w*.84,lineHeight=Math.round(h*.045),fontSize=Math.max(22,Math.round(h*.034)),words=String(text).split(/\\s+/),lines=[],line='';ctx.save();ctx.font='600 '+fontSize+'px Arial';words.forEach(function(word){var test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test});if(line)lines.push(line);lines=lines.slice(0,3);var boxH=lines.length*lineHeight+fontSize,y=h-Math.round(h*.06)-boxH;ctx.fillStyle='rgba(0,0,0,.68)';ctx.fillRect(w*.06,y-fontSize*.45,w*.88,boxH+fontSize*.8);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='top';lines.forEach(function(t,i){ctx.fillText(t,w/2,y+i*lineHeight,maxWidth)});ctx.restore()}
 async function generateAudio(){
  var textValue=el('evScriptText').value.trim(),d=db();
  if(!textValue)return say('evTtsStatus','Önce seslendirilecek konuşma metnini gir.');
@@ -120,7 +120,7 @@ function renderVideo(){
  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)return say('evRenderStatus','Bu tarayıcı video kaydını desteklemiyor. Güncel Chrome veya Edge deneyin.');
  var parts=el('evResolution').value.split('x').map(Number),w=parts[0],h=parts[1],canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;var ctx=canvas.getContext('2d');
  var audio=new Audio();audio.src=audioUrl;audio.preload='auto';
- audio.onloadedmetadata=function(){startRecording(audio,canvas,ctx,w,h)};
+ audio.dataset.started='';audio.onloadedmetadata=function(){if(audio.dataset.started)return;audio.dataset.started='1';startRecording(audio,canvas,ctx,w,h)};
  audio.onerror=function(){say('evRenderStatus','Ses dosyası açılamadı. MP3 veya WAV deneyin.')};
  audio.oncanplay=function(){if(!audio.dataset.started){audio.dataset.started='1';startRecording(audio,canvas,ctx,w,h)}};
  say('evRenderStatus','Ses dosyası hazırlanıyor...');audio.load();
@@ -146,7 +146,7 @@ async function startRecording(audio,canvas,ctx,w,h){
  if(index>=scenes.length)index=scenes.length-1;
  var local=elapsed-offset,fade=el('evTransition').value==='fade'?Math.min(650,durations[index]/4):0,alpha=1;
  if(fade&&local<fade)alpha=local/fade;else if(fade&&durations[index]-local<fade)alpha=Math.max(0,(durations[index]-local)/fade);
- ctx.fillStyle='#101820';ctx.fillRect(0,0,w,h);drawCover(ctx,scenes[index].img,w,h,alpha);
+ ctx.fillStyle='#101820';ctx.fillRect(0,0,w,h);drawCover(ctx,scenes[index].img,w,h,alpha);drawCaption(ctx,scenes[index].caption,w,h);
  if(elapsed<runMs){say('evRenderStatus','Video oluşturuluyor: %'+Math.min(99,Math.floor(elapsed/runMs*100))+' · '+(index+1)+'/'+scenes.length+' görsel');requestAnimationFrame(frame)}
  else{try{audio.pause()}catch(e){};recorder.stop()}
  }
