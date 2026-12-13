@@ -5,6 +5,8 @@ function el(id){return document.getElementById(id)}
 function db(){return window.platformDB}
 function user(){return window.platformUser}
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function safeUrl(v){try{var u=new URL(String(v||''));return /^https?:$/.test(u.protocol)?u.href:''}catch(e){return ''}}
+function resourceLinks(m){var rs=m.resources||[];if(!rs.length)return '';return '<div class="hint"><b>Kaynak bağlantıları</b><ul>'+rs.map(function(r){var u=safeUrl(r.url);return '<li>'+(u?'<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+esc(r.title||u)+'</a>':esc(r.title||'Kaynak')+' (geçerli bağlantı yok)')+' · '+esc(r.publisher||'Yayıncı belirtilmemiş')+'</li>'}).join('')+'</ul></div>'}
 function slug(v){return String(v||'egitim').toLocaleLowerCase('tr-TR').replace(/[^a-z0-9ğüşöçıİĞÜŞÖÇ]+/gi,'-').replace(/^-|-$/g,'')}
 function say(id,msg){if(el(id))el(id).textContent=msg}
 function download(name,text,type){var a=document.createElement('a'),u=URL.createObjectURL(new Blob(['\ufeff',text],{type:type||'text/plain;charset=utf-8'}));a.href=u;a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(u)},1500)}
