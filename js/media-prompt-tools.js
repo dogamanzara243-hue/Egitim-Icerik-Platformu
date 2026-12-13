@@ -8,7 +8,7 @@ function say(id,msg){if(el(id))el(id).textContent=msg}
 function download(name,text){var a=document.createElement('a'),u=URL.createObjectURL(new Blob(['\ufeff',text],{type:'text/plain;charset=utf-8'}));a.href=u;a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(u)},1200)}
 function copy(text,id){if(!text)return;say(id,'');var done=function(){say(id,'Prompt panoya kopyalandı.')};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done).catch(function(){fallback(text,id)});else fallback(text,id)}
 function fallback(text,id){var t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();try{document.execCommand('copy');say(id,'Prompt panoya kopyalandı.')}catch(e){say(id,'Metni seçerek kopyalayabilirsiniz.')}t.remove()}
-var courses=[],modules=[],lessons=[],selectedCourse=null,selectedModule=null,selectedLesson=null;
+var store={mp:{courses:[],modules:[],lessons:[],selectedCourse:null},vp:{courses:[],modules:[],lessons:[],selectedCourse:null}};
 function init(){
  var nav=document.querySelector('.layout > nav'),main=document.querySelector('.layout > main');
  if(!nav||!main||!el('productionWorkflow')||el('mediaPromptTools'))return;
@@ -34,37 +34,37 @@ function init(){
  nav.querySelectorAll('[data-media-page]').forEach(function(b){b.addEventListener('click',function(){showPanel(b.dataset.mediaPage,b)})});
  nav.querySelectorAll('[data-pw]').forEach(function(b){b.addEventListener('click',function(){var p=el('productionWorkflow');if(p)p.classList.add('active');el('mediaPromptTools').classList.remove('active');nav.querySelectorAll('[data-media-page]').forEach(function(x){x.classList.remove('active')})})});
  ['mp','vp'].forEach(function(prefix){el(prefix+'Course').addEventListener('change',function(){loadModules(prefix,this.value)});el(prefix+'Module').addEventListener('change',function(){loadLessons(prefix,this.value)})});
- el('mpBuildSpeech').onclick=buildSpeech;el('mpCopySpeech').onclick=function(){copy(el('mpSpeechOutput').value,'mpSpeechStatus')};el('mpDownloadSpeech').onclick=function(){if(el('mpSpeechOutput').value)download(slug(selectedCourse&&selectedCourse.title)+'-konusma-metni-promptu.txt',el('mpSpeechOutput').value)};
+ el('mpBuildSpeech').onclick=buildSpeech;el('mpCopySpeech').onclick=function(){copy(el('mpSpeechOutput').value,'mpSpeechStatus')};el('mpDownloadSpeech').onclick=function(){if(el('mpSpeechOutput').value)download(slug(store.mp.selectedCourse&&store.mp.selectedCourse.title)+'-konusma-metni-promptu.txt',el('mpSpeechOutput').value)};
  el('vpBuild').onclick=buildVisual;el('vpCopy').onclick=function(){copy(el('vpOutput').value,'vpStatus')};el('vpDownload').onclick=function(){if(el('vpOutput').value)download(slug(selectedCourse&&selectedCourse.title)+'-video-gorsel-promptlari.txt',el('vpOutput').value)};
 }
 function showPanel(which,button){
  var nav=document.querySelector('.layout > nav');document.querySelectorAll('.layout > main .panel').forEach(function(p){p.classList.remove('active')});
  el('mediaPromptTools').classList.add('active');if(nav){nav.querySelectorAll('[data-pw],[data-media-page]').forEach(function(b){b.classList.toggle('active',b===button)})}
- if(!courses.length){loadCourses('mp');loadCourses('vp')}
+ if(!store.mp.courses.length)loadCourses('mp');if(!store.vp.courses.length)loadCourses('vp');
  if(which==='speech')el('mpCourse').focus();else el('vpCourse').focus();
 }
 async function loadCourses(prefix){
  var d=db();if(!d){say(prefix==='mp'?'mpSpeechStatus':'vpStatus','Önce Supabase bağlantısı ve onaylı kullanıcı oturumu gerekli.');return}
  var r=await d.from('courses').select('*').order('created_at',{ascending:false});if(r.error){say(prefix==='mp'?'mpSpeechStatus':'vpStatus','Eğitimler alınamadı: '+r.error.message);return}
- courses=r.data||[];var s=el(prefix+'Course');s.innerHTML='<option value="">Eğitim seçin</option>'+courses.map(function(c){return '<option value="'+esc(c.id)+'">'+esc(c.title)+'</option>'}).join('');
+ store[prefix].courses=r.data||[];var s=el(prefix+'Course');s.innerHTML='<option value="">Eğitim seçin</option>'+store[prefix].courses.map(function(c){return '<option value="'+esc(c.id)+'">'+esc(c.title)+'</option>'}).join('');
 }
 async function loadModules(prefix,id){
- var d=db();selectedCourse=courses.find(function(c){return String(c.id)===String(id)})||null;
+ var d=db();store[prefix].selectedCourse=store[prefix].courses.find(function(c){return String(c.id)===String(id)})||null;
  var msel=el(prefix+'Module'),lsel=el(prefix+'Lesson');msel.innerHTML='<option value="">Modül seçin</option>';lsel.innerHTML=prefix==='mp'?'<option value="">Modülün tamamı</option>':'<option value="">Ders seçin</option>';
  if(!id||!d)return;
  var r=await d.from('modules').select('*').eq('course_id',id).order('module_no');if(r.error){say(prefix==='mp'?'mpSpeechStatus':'vpStatus','Modüller alınamadı: '+r.error.message);return}
- modules=r.data||[];msel.innerHTML='<option value="">Modül seçin</option>'+modules.map(function(m){return '<option value="'+esc(m.id)+'">'+esc(m.module_no+'. '+m.title)+'</option>'}).join('');
- if(prefix==='mp'){el('mpCourseDuration').value=selectedCourse&&selectedCourse.total_duration||'';el('mpLevel').value=['Temel','Orta','İleri','Uzman'].indexOf(selectedCourse&&selectedCourse.level)>=0?selectedCourse.level:'Orta'}
+ store[prefix].modules=r.data||[];msel.innerHTML='<option value="">Modül seçin</option>'+store[prefix].modules.map(function(m){return '<option value="'+esc(m.id)+'">'+esc(m.module_no+'. '+m.title)+'</option>'}).join('');
+ if(prefix==='mp'){el('mpCourseDuration').value=store[prefix].selectedCourse&&store[prefix].selectedCourse.total_duration||'';el('mpLevel').value=['Temel','Orta','İleri','Uzman'].indexOf(store[prefix].selectedCourse&&store[prefix].selectedCourse.level)>=0?selectedCourse.level:'Orta'}
 }
 async function loadLessons(prefix,id){
- var d=db();selectedModule=modules.find(function(m){return String(m.id)===String(id)})||null;
+ var d=db();store[prefix].selectedModule=store[prefix].modules.find(function(m){return String(m.id)===String(id)})||null;
  var s=el(prefix+'Lesson');s.innerHTML=prefix==='mp'?'<option value="">Modülün tamamı</option>':'<option value="">Ders seçin</option>';
  if(!id||!d)return;
  var r=await d.from('lessons').select('*').eq('module_id',id).order('lesson_no');if(r.error){say(prefix==='mp'?'mpSpeechStatus':'vpStatus','Dersler alınamadı: '+r.error.message);return}
- lessons=r.data||[];s.innerHTML=(prefix==='mp'?'<option value="">Modülün tamamı</option>':'<option value="">Ders seçin</option>')+lessons.map(function(l){return '<option value="'+esc(l.id)+'">'+esc(l.lesson_no+'. '+l.title)+'</option>'}).join('');
+ store[prefix].lessons=r.data||[];s.innerHTML=(prefix==='mp'?'<option value="">Modülün tamamı</option>':'<option value="">Ders seçin</option>')+store[prefix].lessons.map(function(l){return '<option value="'+esc(l.id)+'">'+esc(l.lesson_no+'. '+l.title)+'</option>'}).join('');
 }
 function chosen(prefix){
- var c=courses.find(function(x){return String(x.id)===String(el(prefix+'Course').value)}),m=modules.find(function(x){return String(x.id)===String(el(prefix+'Module').value)}),l=lessons.find(function(x){return String(x.id)===String(el(prefix+'Lesson').value)});
+ var c=store[prefix].courses.find(function(x){return String(x.id)===String(el(prefix+'Course').value)}),m=store[prefix].modules.find(function(x){return String(x.id)===String(el(prefix+'Module').value)}),l=store[prefix].lessons.find(function(x){return String(x.id)===String(el(prefix+'Lesson').value)});
  return {course:c,module:m,lesson:l};
 }
 function buildSpeech(){
