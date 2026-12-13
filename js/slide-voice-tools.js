@@ -81,7 +81,7 @@ function parsePptxSlides(source){
  var lines=String(source||'').replace(/\r/g,'').split('\n'),slides=[],current=null;
  var heading=/^\s*(?:#{1,6}\s*)?(?:SLAYT|Slayt)\s*(\d+)\s*(?:[—–:-]\s*(.*))?\s*$/i;
  lines.forEach(function(line){var m=line.match(heading);if(m){if(current)slides.push(current);current={number:Number(m[1]),title:(m[2]||'').replace(/^\[|\]$/g,'').trim(),body:[],notes:[]};return}
- if(!current){if(line.trim()){current={number:slides.length+1,title:'',body:[],notes:[]};}else{return}}
+ if(!current)return;
  var t=line.trim();if(!t)return;
  if(/^[-*•]?\s*(?:eğitmen notu|konuşmacı notu|görsel\/?şema yönergesi|görsel önerisi|kaynak dayanağı|uzman kontrolü|kaynak\/uzman kontrolü|anlatıcı notu)\s*:/i.test(t)){current.notes.push(t.replace(/^[-*•]?\s*/,'').trim());return}
  if(/^[-*•]?\s*(?:slayt\s*\d+|sunumun genel tasarım rehberi|kaynakça ve doğrulanması gereken hususlar)\b/i.test(t))return;
