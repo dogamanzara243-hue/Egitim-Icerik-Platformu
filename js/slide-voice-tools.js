@@ -12,7 +12,7 @@ var data={courses:[],modules:[],lessons:[],course:null,module:null,lesson:null};
 function init(){
  var nav=document.querySelector('.layout > nav'),main=document.querySelector('.layout > main');
  if(!nav||!main||!el('productionWorkflow')||el('slideVoiceTools'))return;
- nav.insertAdjacentHTML('beforeend','<div class="nav-group"><details open><summary>05 · Slayt ve seslendirme</summary><button type="button" data-slide-page="slides">📊 <span>Slayt üretimi</span></button><button type="button" data-slide-page="voice">🎧 <span>Slayt bazlı seslendirme</span></button></details></div>');
+ var mediaNav=el('mediaProductionNav');if(mediaNav){mediaNav.insertAdjacentHTML('beforeend','<button type="button" data-slide-page="slides">📊 <span>Ders slaytlarını hazırla</span></button><button type="button" data-slide-page="voice">🎧 <span>Slayt bazlı seslendirme</span></button>')}else{nav.insertAdjacentHTML('beforeend','<div class="nav-group"><details id="mediaProductionNav" open><summary>04 · Slayt, konuşma ve görsel üretimi</summary><button type="button" data-slide-page="slides">📊 <span>Ders slaytlarını hazırla</span></button><button type="button" data-slide-page="voice">🎧 <span>Slayt bazlı seslendirme</span></button></details></div>')}
  main.insertAdjacentHTML('beforeend',
  '<section class="panel" id="slideVoiceTools">'+
  '<div class="card"><span class="tag">Üretim aşaması · 1</span><h2>Ders slaytlarını hazırla</h2><p class="hint">Seçtiğin eğitim, modül ve dersin kayıtlı içeriğini temel alarak slayt sunumu hazırlatmak için ayrıntılı bir üretim promptu oluştur. Prompt, her slayt için ekranda görünecek kısa metni ve görsel yönergesini ayrı ister.</p>'+
